@@ -1,0 +1,84 @@
+---
+schema_version: "brain.v1"
+brain: "host"
+slug: "daemon-consolidation-blueprint"
+title: "External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (observerd) Blueprint"
+project: "kernel"
+category: "engineering"
+status: "active"
+updated_at: "2026-12-29T15:55:00-05:00"
+target_brain: "both"
+refs:
+  - uri: "brain://host/plant_contract.cue"
+    rel: "implements"
+    note: "Host systemd slices, cue edge bridge, and OTLP ports"
+  - uri: "brain://gemini/c_7f0d2a8a072204d2"
+    rel: "continues"
+    note: "Kernel schematization, plugin curation, and consolidation thread"
+artifacts:
+  - "daemon_consolidation_contract.cue"
+  - "daemon_consolidation_blueprint.md"
+---
+
+# External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (`observerd`) Blueprint
+
+## 1. Domains Matching the Kernel
+
+Every domain below is an isomorphic projection of `kernel/kernel_contract.cue` (`observerkernel.#ObserverKernel`): external emitters remain append-only and read-only, internal mutations pass fail-closed CUE/human gates, and Gemini Notebooks serve as the zero-actuation outer semantic observer.
+
+| Domain ID | Kind | Projection Path | Inner Loop Owner | Actuation Boundary | Primary Emitters |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`host-workstation-observer`** | `workstation` | `/projections/host/` *(active)* | `observerd` (Rust) | Fail-closed `cue edge` (`<= 150ms`) | `agy-server`, `agy` CLI panes, `agy-admin` OTel producers, WezTerm `osc_7501`, Neovim RPC |
+| **`android-edge-node`** | `mobile_edge` | `/projections/android-edge/` | `hachineo_leaf` (Android ARM64) | Read-only edge sync (no remote host actuation without CUE + human confirm) | `chenshi723/hachineo` (`agy` CLI + 329 Termux tools + Android 16+ Work Island) |
+| **`hospitality-ops-example`** | `business_ops` | `/projections/hospitality-ops-example/` | `observerd` (Rust) | Fail-closed `cue edge` + Daily Exception Queue | External POS/inventory/scheduling feeds (read-only), internal pricing/ops commands |
+| **`case-ledger-example`** | `case_ledger` | `/projections/case-ledger-example/` | None (human-only) | Human-only review & filing | `Private Case Files/`, manual portal OCR, timeline evidence |
+| **`personal-brain-ledger`** | `knowledge_mesh` | `/kernel/` *(active)* | `observerd` (Rust) | Append-only snapshots + CUE-vetted handoffs | `agy-brain`, `gemini-brain`, `host-brain`, rolling Drive digests |
+
+## 2. Upstream Projects Consolidated & Referenced
+
+Rather than running 15–20 independent Node.js/Python sidecars, hooks, and statuslines that compete for RAM, drift in config, or inject CDP into Electron, `observerd` **absorbs the deterministic hot-path mechanisms** of the curated upstream ecosystem into one Rust binary and leaves only thin skill/workflow packs outside:
+
+- **Sensing, Quotas & Live Telemetry:** `Ostrakon` (lifecycle hook export), `Antigravity Limit Notifier` (`systemd --user` `agy usage --json` floor alerts), `AGY Vitals` (Zig/local read-only telemetry), `Antigravity Status Monitor` (hang detection), `Antigravity Status Bar` (SQLite/Protobuf context ticks).
+- **Context, Cache & Compression:** `ContextRadar` (Rust 3-way cold-cache attribution + gated `/compact`), `AGY Relay` (5-way KV-cache attribution + 20K budget audit), `Compaction Guard` (260k/300k TTFT cliff + SHA-256 revision-pinned `/handoff`), `TokenOps` (cache-expiry resume guard), `outfold` & `Antigravity Context Mode` (lossless/smart tool-output compression).
+- **Guardrails, Security & Undo:** `agy-guard` (PreToolUse blocker + SHA-256 pre-write snapshots), `CC Safety Net` (destructive git/fs & secret-file blocker), `Env Shield` (offline secret scanner + `.aiexclude`), `Ora` (19-class CaptureOnce log firewall), `Agent Primitives (ap)` (Rust AST + WAL undo).
+- **Memory & Local Bus:** `Horon` (graph lessons wired to PreToolUse hooks), `agy-memory` (SessionStart snapshots + FTS5 + CAS Markdown), `Claude Note` (fail-closed local Markdown memory), `AgentMeshMessenger` (local SQLite WAL message bus + fail-closed route gates).
+- **CLI UX & Host Hygiene:** `Neuromancer` / `AGY HUD` / `gravity-hud` (terminal statusline), `Antigravity Action Launchpad` (two-step confirmation guardrails), `AGY Multi-Session Kit` (directory-scoped `agyr` + mutex lease), `antigravity-nix` (Nix Flake pinning), `agy-hq` (always-on Linux proactive scheduling).
+- **Kept External (Non-Daemon):** `chenshi723/hachineo` (Android ARM64 mobile workstation), `Verre` / `Multigravity` (optional remote ACP/mobile companions), `Conductor` / `SRE Extension` / `Elephant-Goldfish Model` / `Haqi` (pure `SKILL.md` & critic subagent packs in `agy`), `Google Workspace Suite`, `cc-suite` / `IDE & AI Rules Sync`, `Antigravity Meta Plugin Kit` / `Skill Forge`, and `n8n` (external business-ops workflow automation).
+
+## 3. Core Objectives, Responsibilities & Functions
+
+### Core Objectives
+
+1. **Single-Binary Memory & Latency Discipline:** Fit the entire inner observer, OTLP collector, Weaver `live-check`, context watchdog, and local store inside `app-telemetry.slice` (`64M` high / `128M` max) with `<= 150ms` fail-closed CUE verdicts and zero LLM tokens on the hot path.
+2. **Strict Privacy & Anti-Recursion:** Enforce `capture_raw_prompts: false`, redact secrets/tokens before persistence, drop `agy.synthetic.hypothesis` spans at the quarantine boundary (`syntheticLeakedToProd: 0`), and ignore `telemetry.source == "weaver.live_check"`.
+3. **One Canonical Policy Ratchet:** Every new or seeded rule starts in `mode: "shadow"`, soaks `>= 100` real samples with `0` false positives and `100%` synthetic hypothesis recall, and promotes only via `cue.v1.EvalPromotion`.
+4. **Zero-Actuation Outer Semantic Reflection:** Keep Gemini and Gemini Notebooks strictly read-only over bounded rolling Drive digests (`<= 300` sources), converting their Mind Maps, drift audits, and proposals into `gemini-brain/threads/handoff_*.md` artifacts that must still pass `agy-cue-bridge` + human confirmation before touching the host.
+
+### Subsystem Responsibilities (Single Cargo Workspace -> `observerd`)
+
+| Crate | Core Responsibility | Replaces | Interface |
+| :--- | :--- | :--- | :--- |
+| **`observerd-ingest`** | OTLP (`127.0.0.1:4318`), `agy` hook events, WezTerm `osc_7501` watcher, `agy usage --json` quota poller, HachiNeo Tailscale/NATS leaf ingress | `Ostrakon`, `Limit Notifier`, `Status Monitor`, `AGY Vitals` | `127.0.0.1:4318`, `$XDG_RUNTIME_DIR/observerd.sock` |
+| **`observerd-redact`** | Streaming secret/prompt scrubbing, quarantine drop (`agy.synthetic.hypothesis`), anti-recursion filter | `Env Shield`, `Ora` firewall | In-process pipeline |
+| **`observerd-weaver`** | Embedded Rust-native OTel Weaver V2 `live-check`, synthetic hypothesis emitter, `#ShadowPromotionGate` tracker | Standalone Weaver scripts | `cue.v1.EvalPromotion` |
+| **`observerd-context`** | 5-way KV-cache attribution, 260k/300k TTFT & `max_turns <= 25` watchdogs, lossless tool-output compaction, SHA-256 `/handoff` | `ContextRadar`, `AGY Relay`, `Compaction Guard`, `TokenOps`, `outfold` | `observerd hook post-tool`, `observerd mcp-stdio` |
+| **`observerd-guard`** | Supervises stateless Go `agy-cue-bridge` (`cue edge`, `stdio`, `<= 150ms`); PreToolUse destructive git/fs/secret blocker + SHA-256 pre-write snapshots + Horon lesson checks | `agy-guard`, `CC Safety Net`, `Horon` guards, `ap` undo | `observerd hook pre-tool`, `cue.v1.VetTransition` |
+| **`observerd-store`** | SQLite WAL + FTS5 + CAS Markdown + Litestream backup + embedded/local NATS JetStream leaf bus | `agy-memory`, `Claude Note`, `AgentMeshMessenger` | `observerd mcp-stdio`, `nats://127.0.0.1:4222` |
+| **`observerd-actuate`** | Fail-closed actuator execution (`app2unit`, `wezterm cli`, `nvim --remote`, `agy-server-rpc`, `fuzzel`), stateless A2UI 1.0 presenter (`127.0.0.1:4319`), sub-5ms CLI statusline | `Neuromancer`, `AGY HUD`, `gravity-hud`, `Action Launchpad` | `http://127.0.0.1:4319/a2ui`, `observerd statusline` |
+| **`observerd-sync`** | DuckDB rollup generating bounded rolling Markdown digests + `rclone` sync to `/External Observer Adaptive Feedback Controller` | `Daily Work Summary`, local NotebookLM indexers | `observerd digest`, `brain-ledger-digest.timer` |
+
+## 4. Consolidation Pattern: One Rust Binary + One Stateless Go Sidecar
+
+- **Multi-Mode Binary (`observerd`):** Rather than spawning Python/Node interpreters on every `agy` hook or terminal prompt refresh, `observerd` runs as one long-lived `systemd --user` service (`observerd daemon`) exposing a `0600` Unix Domain Socket (`$XDG_RUNTIME_DIR/observerd.sock`). Thin CLI subcommands (`observerd hook pre-tool`, `observerd hook post-tool`, `observerd statusline`, `observerd mcp-stdio`, `observerd digest`) connect to that socket in `< 5ms` with near-zero RSS overhead.
+- **Why `agy-cue-bridge` stays a supervised Go child (`stdio`):** CUE's canonical `cue edge` evaluator lives in `cuelang.org/go@master`. Running `agy-cue-bridge` as a stateless child process over `stdio` (zero listening ports, automatic lifecycle coupling with `observerd`, hard `150ms` timeout -> `deny`) gives 100% CUE spec parity without reimplementing CUE in Rust.
+
+## 5. End-to-End Consolidation Across All 5 Surfaces
+
+1. **Host (Linux `systemd --user` + WezTerm + Neovim + Fuzzel):** Plant panes run inside isolated `app2unit` scopes (`app-nvim.slice`, `app-agy-cli.slice`). WezTerm writes `osc_7501` blocked/error states to `$XDG_RUNTIME_DIR/wezterm-attention.json`; `observerd` reads them, renders status in `observerd statusline` and A2UI 1.0 (`:4319`), and exposes Fuzzel dmenu actions (`jump-blocked-pane`, `spawn-project-pair`, `open-in-nvim`).
+2. **AGY (`agy-server :4400` + `agy` CLI):** Sends OTLP to `observerd` (`:4318`), calls `observerd hook pre-tool|post-tool|stop` for fail-closed guardrails and context/compaction hygiene, and attaches `observerd mcp-stdio` for FTS5 memory/lesson recall. Thin skill packs (`Conductor`, `SRE Extension`, `Elephant-Goldfish Model`) stay in `agy` with zero daemon overlap.
+3. **Android (`chenshi723/hachineo`):** Runs unmodified `agy` CLI + 329 Termux tools + Android 16+ Work Island with zero third-party telemetry. Connects back as a portable leaf node via Tailscale -> `observerd` NATS JetStream leaf (when online) or syncs `android-edge/edge_digest_latest.md` directly into the Google Drive ledger (when offline).
+4. **Google Drive Ledger (`/External Observer Adaptive Feedback Controller`):** Acts as the durable, append-only cross-brain ledger (`agy-brain/`, `gemini-brain/`, `references/`, `Private Case Files/`) plus a strict one-way Git -> Drive read-only mirror (`kernel/`, `projections/`, `host-brain/` specs, `CONTRACTS.sha256`). `observerd digest` + `rclone` periodically updates fixed-name rolling Markdown digests so source counts stay compact and deterministic.
+5. **Gemini, Gemini Notebooks & Mind Maps:**
+   - **Gemini Agent** uses `brain-ledger` (plus an optional read-only Custom Remote MCP endpoint exposed by `observerd` over Tailscale/OAuth) to inspect state, author domain projections, and write `handoff_*.md` proposals into `gemini-brain/threads/`.
+   - **Gemini Notebooks** (`External Observer Kernel — Host Projection`, plus one Notebook per domain projection) assimilate the `.md` blueprints and bounded rolling Markdown digests (`<= 300` sources; Gemini Drive tools read both `.cue` and `.md`) to generate **Mind Maps**, Audio/Video Overviews, and candidate `#SyntheticHypothesis` tests.
+   - **Closed Feedback Return:** Insights from Gemini / Notebooks / Mind Maps never actuate the host directly; they land as `gemini-brain/threads/handoff_*.md` -> `observerd-sync` pulls them locally -> `observerd-guard` vets proposed rules via `agy-cue-bridge` in `mode: "shadow"` -> after `#ShadowPromotionGate` passes and you confirm, `agy` / `observerd` promotes them into active enforcement via PR.

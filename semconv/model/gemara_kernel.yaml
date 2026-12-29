@@ -1,0 +1,87 @@
+# semconv/model/gemara_kernel.yaml
+# Weaver V2 (definition/2) semantic conventions aligning External Observer Kernel
+# telemetry with Gemara Layer 2/3/5/6 control, evaluation, and enforcement identifiers.
+file_format: definition/2
+
+attributes:
+  - key: gemara.policy.id
+    type: string
+    brief: Identifier of the Gemara Layer 3 Policy governing the evaluated event or transition.
+    stability: development
+    examples: ["kernel-osps-baseline-policy"]
+
+  - key: gemara.control.id
+    type: string
+    brief: Identifier of the Gemara Layer 2 Control being evaluated or enforced.
+    stability: development
+    examples: ["OSPS-AC-03", "OSPS-BR-06", "OSPS-QA-06"]
+
+  - key: gemara.assessment_requirement.id
+    type: string
+    brief: Identifier of the specific Gemara Layer 2 Assessment Requirement checked by an automated evaluator or Weaver live-check rule.
+    stability: development
+    examples: ["OSPS-AC-03.01", "OSPS-BR-06.01", "OSPS-QA-06.01"]
+
+  - key: gemara.evaluation.result
+    type:
+      members:
+        - id: passed
+          value: passed
+          brief: Control or assessment requirement evaluation succeeded.
+          stability: development
+        - id: failed
+          value: failed
+          brief: Control or assessment requirement evaluation failed.
+          stability: development
+        - id: needs_review
+          value: needs_review
+          brief: Evaluation requires human review before admission.
+          stability: development
+        - id: not_applicable
+          value: not_applicable
+          brief: Control or requirement is out of scope for the target surface.
+          stability: development
+    brief: Standardized Gemara Layer 5 Evaluation Log outcome attached to OTel telemetry.
+    stability: development
+    examples: ["passed", "failed", "needs_review"]
+
+  - key: gemara.enforcement.action
+    type:
+      members:
+        - id: allow
+          value: allow
+          brief: Fail-closed CUE/Gemara gate permitted the proposed state transition.
+          stability: development
+        - id: deny
+          value: deny
+          brief: Fail-closed CUE/Gemara gate blocked the proposed state transition.
+          stability: development
+        - id: shadow_audit
+          value: shadow_audit
+          brief: Rule evaluated in non-actuating shadow mode pending #ShadowPromotionGate soak.
+          stability: development
+        - id: quarantine_drop
+          value: quarantine_drop
+          brief: Synthetic hypothesis telemetry dropped at the quarantine boundary.
+          stability: development
+    brief: Standardized Gemara Layer 6 Enforcement Log action emitted by agy-cue-bridge or observerd.
+    stability: development
+    examples: ["allow", "deny", "shadow_audit", "quarantine_drop"]
+
+  - key: agy.synthetic.hypothesis
+    type: boolean
+    brief: Marks adversarial synthetic probe telemetry that must be dropped at the quarantine sink after Weaver live-check evaluation.
+    stability: development
+    examples: [true, false]
+
+  - key: agy.hypothesis.id
+    type: string
+    brief: Stable identifier matching #SyntheticHypothesis.id in kernel_contract.cue.
+    stability: development
+    examples: ["hyp-host-max-turns-breach", "hyp-gemini-mcp-write-denied"]
+
+  - key: telemetry.source
+    type: string
+    brief: Origin marker used for anti-recursion short-circuiting (all projected rules ignore telemetry.source == "weaver.live_check").
+    stability: development
+    examples: ["weaver.live_check", "agy.server", "agy.cue.bridge"]

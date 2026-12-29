@@ -1,0 +1,16 @@
+# Strict allowlist for one-way Git -> Drive contract mirroring.
+# Drive-only folders (agy-brain/, gemini-brain/, references/, runtime digests,
+# and private case files) are never touched by rclone copy.
++ /cue.mod/module.cue
++ /kernel/kernel_contract.cue
++ /kernel/kernel_blueprint.md
++ /kernel/daemon_consolidation_contract.cue
++ /kernel/daemon_consolidation_blueprint.md
++ /projections/host/host_projection.cue
++ /projections/host/host_projection_blueprint.md
++ /projections/gemini/gemini_projection.cue
++ /projections/gemini/gemini_projection_blueprint.md
++ /host-brain/plant_contract.cue
++ /host-brain/workstation_blueprint.md
++ /CONTRACTS.sha256
+- *

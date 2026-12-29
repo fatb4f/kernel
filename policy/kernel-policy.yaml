@@ -1,0 +1,104 @@
+# Gemara Layer 3 Policy — External Observer Kernel OSPS Baseline Adoption
+# Validated via: cue vet -c -d '#Policy' github.com/gemaraproj/gemara@v1 policy/kernel-policy.yaml
+metadata:
+  id: "kernel-osps-baseline-policy"
+  type: Policy
+  gemara-version: "1.6.0"
+  description: "Layer 3 security and governance policy scoping OSPS Baseline controls, OTel Weaver V2 telemetry alignment, and fail-closed CUE validation for github.com/fatb4f/kernel."
+  version: "1.0.0"
+  author:
+    id: fatb4f
+    name: "fatb4f"
+    type: Human
+    contact:
+      name: "fatb4f"
+      affiliation: "github.com/fatb4f/kernel"
+  mapping-references:
+    - id: "OSPS-BASELINE"
+      title: "OpenSSF Open Source Project Security Baseline"
+      version: "2026-02"
+      description: "Minimum security controls for open source software repositories."
+      url: "https://baseline.openssf.org/"
+    - id: "SLSA-1.1"
+      title: "Supply-chain Levels for Software Artifacts"
+      version: "1.1"
+      description: "Provenance and build integrity specification."
+      url: "https://slsa.dev/spec/v1.1/"
+
+title: "External Observer Kernel Security & Contract Governance Policy"
+
+contacts:
+  responsible:
+    - name: "fatb4f"
+      affiliation: "github.com/fatb4f/kernel"
+  accountable:
+    - name: "fatb4f"
+      affiliation: "github.com/fatb4f/kernel"
+  informed:
+    - name: "GitHub Actions CI"
+      affiliation: "github.com/fatb4f/kernel"
+
+scope:
+  in:
+    technologies:
+      - "CUE Edge Contracts"
+      - "GitHub Actions CI/CD"
+      - "OpenTelemetry Weaver V2 Semantic Conventions"
+      - "Sigstore SLSA Provenance Attestations"
+      - "One-Way rclone Google Drive Mirror"
+    sensitivity:
+      - "Public Source Contracts and Blueprints"
+  out:
+    sensitivity:
+      - "Private Case Files (Drive-only, never committed to Git)"
+      - "Cross-Brain Conversation Logs (Drive-only)"
+      - "Runtime Rolling Telemetry Digests (Drive-only)"
+
+imports:
+  catalogs:
+    - reference-id: "OSPS-BASELINE"
+      constraints:
+        - id: "kernel-pin-actions-sha"
+          target-id: "OSPS-BR-01"
+          text: "All GitHub Actions workflows must pin third-party actions to full 40-character commit SHAs and declare top-level permissions: {}."
+        - id: "kernel-slsa-contract-digest"
+          target-id: "OSPS-BR-06"
+          text: "Every push to main must generate a keyless Sigstore-backed SLSA v1.1 provenance attestation for CONTRACTS.sha256."
+        - id: "kernel-branch-protection"
+          target-id: "OSPS-AC-03"
+          text: "The main branch must disallow force pushes and require passing cue-edge CI checks before merge."
+        - id: "kernel-shadow-promotion-gate"
+          target-id: "OSPS-QA-06"
+          text: "Seeded telemetry rules must start in shadow mode and satisfy #ShadowPromotionGate (soak>=100, FP=0, recall=100%, leak=0) before promotion to enforce."
+  guidance:
+    - reference-id: "SLSA-1.1"
+
+adherence:
+  evaluation-methods:
+    - id: "EV-CUE-EDGE-01"
+      type: "Behavioral"
+      mode: "Automated"
+      required: true
+      description: "CUE edge validation (cue vet -c) across kernel, projections, host-brain, positive/negative fixtures, and this Gemara Layer 3 policy."
+    - id: "EV-PRIVATEER-OSPS-01"
+      type: "Behavioral"
+      mode: "Automated"
+      required: true
+      description: "Automated OSPS Baseline Layer 5 evaluation via Privateer (revanite-io/osps-baseline-action) and OpenSSF Scorecard."
+    - id: "EV-WEAVER-SEMCONV-01"
+      type: "Behavioral"
+      mode: "Automated"
+      required: true
+      description: "OpenTelemetry Weaver V2 registry check validating Gemara control/evaluation/enforcement attribute conventions in semconv/."
+  enforcement-methods:
+    - id: "EM-CI-GATE-01"
+      type: "Gate"
+      mode: "Automated"
+      required: true
+      description: "Fail-closed GitHub Actions branch protection gate blocking merges when CUE contracts, digests, or Gemara policy fail validation."
+    - id: "EM-MIRROR-GATE-01"
+      type: "Gate"
+      mode: "Automated"
+      required: true
+      description: "Fail-closed rclone mirror gate refusing to sync contracts to Drive unless scripts/vet_all.sh and CONTRACTS.sha256 pass."
+  non-compliance: "Unvetted contract changes, unpinned workflow actions, or digest mismatches are rejected fail-closed in CI and blocked from one-way Drive mirroring."

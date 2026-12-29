@@ -1,0 +1,92 @@
+header:
+  schema-version: 2.0.0
+  last-updated: '2026-12-29'
+  last-reviewed: '2026-12-29'
+  url: https://github.com/fatb4f/kernel
+
+repository:
+  url: https://github.com/fatb4f/kernel
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: fatb4f
+      affiliation: Independent
+      social: https://github.com/fatb4f
+      primary: true
+  documentation:
+    detailed-guide: https://github.com/fatb4f/kernel/blob/main/kernel/kernel_blueprint.md
+    quickstart-guide: https://github.com/fatb4f/kernel/blob/main/README.md
+  license:
+    url: https://github.com/fatb4f/kernel/blob/main/LICENSE
+    expression: Apache-2.0
+  security:
+    assessments:
+      self:
+        comment: |
+          Phase 1 contract governance repository validated via cue edge, Gemara Layer 3 policy (policy/kernel-policy.yaml),
+          OpenSSF Scorecard, Privateer OSPS Baseline scanner, and Sigstore-backed SLSA v1.1 attestations on CONTRACTS.sha256.
+    tools:
+      - name: OpenSSF Scorecard
+        type: Posture
+        version: "2.6.0"
+        results:
+          ci:
+            name: OpenSSF Scorecard SARIF
+            predicate-uri: https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/schemas/sarif-schema-2.1.0.json
+            location: https://github.com/fatb4f/kernel/security/code-scanning
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+      - name: Privateer OSPS Baseline Scanner
+        type: Compliance
+        version: "1.5.4"
+        results:
+          ci:
+            name: OSPS Baseline Layer 5 Evaluation Results
+            predicate-uri: https://baseline.openssf.org/
+            location: https://github.com/fatb4f/kernel/actions/workflows/baseline-scanner.yml
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+      - name: GitHub Actions Attest Build Provenance (Sigstore SLSA v1.1)
+        type: Provenance
+        version: "4.2.2"
+        results:
+          ci:
+            name: SLSA v1.1 Provenance for CONTRACTS.sha256
+            predicate-uri: https://slsa.dev/provenance/v1
+            location: https://github.com/fatb4f/kernel/attestations
+        integration:
+          adhoc: false
+          ci: true
+          release: true
+      - name: Dependabot
+        type: SCA
+        version: "2"
+        results:
+          adhoc:
+            name: Dependabot GitHub Actions Updates
+            predicate-uri: https://docs.github.com/en/graphql/reference/objects#repositoryvulnerabilityalert
+            location: https://github.com/fatb4f/kernel/security/dependabot
+        integration:
+          adhoc: true
+          ci: false
+          release: false
+
+project:
+  name: External Observer Adaptive Feedback Controller Kernel
+  administrators:
+    - name: fatb4f
+      affiliation: Independent
+      social: https://github.com/fatb4f
+      primary: true
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    security-policy: https://github.com/fatb4f/kernel/blob/main/SECURITY.md
+    comment: |
+      Report vulnerabilities via GitHub Private Vulnerability Reporting at
+      https://github.com/fatb4f/kernel/security/advisories/new.

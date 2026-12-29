@@ -1,0 +1,16 @@
+[Unit]
+Description=One-way Git -> Google Drive mirror for External Observer Kernel contracts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/src/kernel
+ExecStart=/usr/bin/bash %h/src/kernel/scripts/sync_drive.sh --apply
+MemoryHigh=64M
+MemoryMax=128M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

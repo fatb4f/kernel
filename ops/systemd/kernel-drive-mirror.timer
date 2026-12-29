@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic one-way Git -> Google Drive mirror for External Observer Kernel contracts
+
+[Timer]
+OnCalendar=*:00/30
+RandomizedDelaySec=120s
+Persistent=true
+Unit=kernel-drive-mirror.service
+
+[Install]
+WantedBy=timers.target

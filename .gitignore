@@ -1,0 +1,13 @@
+# Build, tool, and runtime artifacts
+*.log
+*.bak
+dist/
+target/
+.venv/
+evaluation_results/
+results.sarif
+
+# Runtime rolling digests remain Drive-only
+telemetry_digest_latest.md
+rolling_digest_latest.md
+edge_digest_latest.md
