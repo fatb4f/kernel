@@ -1,50 +1,80 @@
 # Phase 1.5: `gittuf` Path-Level Signed Git Policy (`kernel/` & `host-brain/`)
 
-Once Phase 1 contracts and CI branch protection are live, [gittuf](https://gittuf.dev/) can layer cryptographic, path-level Git policy enforcement directly inside Git refs (`refs/gittuf/*`) so unauthorized commits or key drift on `kernel/` and `host-brain/` are detected independently of GitHub branch protection.
+This repository uses [gittuf](https://gittuf.dev/) (`v0.19.0+`) to enforce cryptographic, path-level Git policy inside Git refs (`refs/gittuf/policy` and `refs/gittuf/reference-state-log`) independently of GitHub branch protection.
+
+## Active Policy Rules
+
+| Rule | Protected Namespace | Authorized Principal | Threshold |
+| :--- | :--- | :--- | :--- |
+| `protect-main` | `git:refs/heads/main` | `fatb4f` | `1` valid SSH signature |
+| `protect-kernel-contracts` | `file:kernel/*` | `fatb4f` | `1` valid SSH signature |
+| `protect-host-brain-specs` | `file:host-brain/*` | `fatb4f` | `1` valid SSH signature |
 
 ## Prerequisites
-- Install `gittuf` (`go install github.com/gittuf/gittuf@latest` or distribution package).
-- Have an SSH signing key (e.g. `~/.ssh/id_ed25519` + `.pub`) or Sigstore/GPG identity configured for `git commit -S`.
+- Install `gittuf` (`go install github.com/gittuf/gittuf@v0.19.0`).
+- Configure repo-local SSH signing (using a dedicated repo signing key or personal Ed25519 key):
+  ```bash
+  git config gpg.format ssh
+  git config user.signingkey ~/.ssh/<signing_key>.pub
+  git config commit.gpgsign true
+  git config tag.gpgsign true
+  ```
 
-## Initialization Recipe (Post-Cutover)
+## Initialization Recipe (`gittuf v0.19.0`, Existing Repo Onboarding)
+
+When onboarding a repository that already has pre-gittuf commits on `main`, record the pre-policy `main` tip in the RSL before applying path rules so historical commits remain intact without rewriting Git history:
 
 ```bash
-# 1. Initialize root of trust with your root signing key
-gittuf trust init -k ~/.ssh/id_ed25519
+KEY=~/.ssh/<signing_key>
+ALT_PUB=~/.ssh/<secondary_maintainer_key>.pub
 
-# 2. Add your maintainer signing key as a policy key
-gittuf trust add-policy-key -k ~/.ssh/id_ed25519 --policy-key ~/.ssh/id_ed25519.pub
+# 1. Bootstrap root of trust + empty policy and anchor pre-gittuf main in RSL
+gittuf trust init -k "$KEY" --location "https://github.com/fatb4f/kernel" --create-rsl-entry
+gittuf trust add-root-key -k "$KEY" --root-key "$ALT_PUB" --create-rsl-entry
+gittuf trust add-policy-key -k "$KEY" --policy-key "${KEY}.pub" --create-rsl-entry
+gittuf trust add-policy-key -k "$KEY" --policy-key "$ALT_PUB" --create-rsl-entry
+gittuf policy init -k "$KEY" --create-rsl-entry
+gittuf policy apply --local-only
+gittuf rsl record main --local-only
 
-# 3. Initialize the primary RSL & policy metadata
-gittuf policy init -k ~/.ssh/id_ed25519
+# 2. Register principal and enforce path-level signing rules on all subsequent commits
+gittuf policy add-person -k "$KEY" --person-ID fatb4f \
+  --public-key "${KEY}.pub" --public-key "$ALT_PUB" --create-rsl-entry
 
-# 4. Require maintainer-signed changes on main and critical contract paths
-gittuf policy add-rule \
-  -k ~/.ssh/id_ed25519 \
+gittuf policy add-rule -k "$KEY" \
   --rule-name protect-main \
-  --rule-pattern git:refs/heads/main \
-  --authorize-key ~/.ssh/id_ed25519.pub
+  --rule-pattern "git:refs/heads/main" \
+  --authorize fatb4f \
+  --create-rsl-entry
 
-gittuf policy add-rule \
-  -k ~/.ssh/id_ed25519 \
+gittuf policy add-rule -k "$KEY" \
   --rule-name protect-kernel-contracts \
-  --rule-pattern file:kernel/* \
-  --authorize-key ~/.ssh/id_ed25519.pub
+  --rule-pattern "file:kernel/*" \
+  --authorize fatb4f \
+  --create-rsl-entry
 
-gittuf policy add-rule \
-  -k ~/.ssh/id_ed25519 \
+gittuf policy add-rule -k "$KEY" \
   --rule-name protect-host-brain-specs \
-  --rule-pattern file:host-brain/* \
-  --authorize-key ~/.ssh/id_ed25519.pub
+  --rule-pattern "file:host-brain/*" \
+  --authorize fatb4f \
+  --create-rsl-entry
 
-# 5. Stage, apply, record in RSL, and verify
-gittuf policy apply
-gittuf rsl record main
-gittuf verify-ref main
+gittuf policy apply --local-only
 ```
 
-## Pushing `gittuf` Metadata
+## Routine Maintainer Workflow
+
+After making a signed commit on `main`:
+
 ```bash
-git push origin refs/gittuf/*
+gittuf rsl record main --local-only
+just gittuf-verify
+git push --atomic origin main refs/gittuf/policy refs/gittuf/reference-state-log
 ```
-In CI (Phase 1.5), add a verification step running `gittuf verify-ref main` after fetching `refs/gittuf/*`.
+
+## Verifying a Fresh Clone
+
+```bash
+git fetch origin 'refs/gittuf/*:refs/gittuf/*'
+just gittuf-verify
+```

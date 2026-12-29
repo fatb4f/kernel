@@ -38,3 +38,7 @@ sync-drive: ci
 # Verify 100% SHA-256 parity between CONTRACTS.sha256 and Drive mirrors
 verify-drive-parity:
     bash scripts/sync_drive.sh --verify
+
+# Verify gittuf path-level signed Git policy on main
+gittuf-verify:
+    gittuf verify-ref main --verbose
