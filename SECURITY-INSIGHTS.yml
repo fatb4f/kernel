@@ -24,8 +24,10 @@ repository:
     assessments:
       self:
         comment: |
-          Phase 1 contract governance repository validated via cue edge, Gemara Layer 3 policy (policy/kernel-policy.yaml),
-          OpenSSF Scorecard, Privateer OSPS Baseline scanner, and Sigstore-backed SLSA v1.1 attestations on CONTRACTS.sha256.
+          Phase 1 + Phase 2 contract and runtime governance repository validated via cue edge, Gemara Layer 3 policy
+          (policy/kernel-policy.yaml), Go agy-cue-bridge (go-gemara L5/L6), Rust observerd workspace, OpenTelemetry
+          Weaver V2 Rego policies, OSV-Scanner, Anchore Syft CycloneDX/SPDX SBOMs (GUAC-ready), Sigstore Cosign,
+          OpenSSF Scorecard, Privateer OSPS Baseline scanner, and SLSA v1.1 attestations.
     tools:
       - name: OpenSSF Scorecard
         type: Posture
@@ -68,13 +70,61 @@ repository:
         version: "2"
         results:
           adhoc:
-            name: Dependabot GitHub Actions Updates
+            name: Dependabot GitHub Actions, Go, and Cargo Updates
             predicate-uri: https://docs.github.com/en/graphql/reference/objects#repositoryvulnerabilityalert
             location: https://github.com/fatb4f/kernel/security/dependabot
         integration:
           adhoc: true
           ci: false
           release: false
+      - name: OSV-Scanner
+        type: SCA
+        version: "2.8.1"
+        results:
+          ci:
+            name: OSV-Scanner Go and Cargo Lockfile SARIF
+            predicate-uri: https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/schemas/sarif-schema-2.1.0.json
+            location: https://github.com/fatb4f/kernel/security/code-scanning
+        integration:
+          adhoc: true
+          ci: true
+          release: true
+      - name: Anchore Syft SBOM (CycloneDX & SPDX for GUAC)
+        type: SBOM
+        version: "0.24.4"
+        results:
+          ci:
+            name: Phase 2 CycloneDX and SPDX SBOM Artifacts
+            predicate-uri: https://cyclonedx.org/specification/overview/
+            location: https://github.com/fatb4f/kernel/actions/workflows/phase2-build-security.yml
+        integration:
+          adhoc: false
+          ci: true
+          release: true
+      - name: Sigstore Cosign
+        type: Signing
+        version: "3.1.5"
+        results:
+          ci:
+            name: Keyless Sigstore Cosign Bundle for Phase 2 Release Checksums
+            predicate-uri: https://docs.sigstore.dev/
+            location: https://github.com/fatb4f/kernel/actions/workflows/phase2-build-security.yml
+        integration:
+          adhoc: false
+          ci: true
+          release: true
+      - name: OpenTelemetry Weaver V2 Registry & Rego Policy Check
+        type: Compliance
+        version: "0.30.0"
+        results:
+          ci:
+            name: Weaver V2 SemConv & Rego Invariant Gate
+            predicate-uri: https://github.com/open-telemetry/weaver
+            location: https://github.com/fatb4f/kernel/actions/workflows/phase2-build-security.yml
+        integration:
+          adhoc: true
+          ci: true
+          release: true
 
 project:
   name: External Observer Adaptive Feedback Controller Kernel

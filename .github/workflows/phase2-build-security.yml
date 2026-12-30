@@ -1,0 +1,207 @@
+name: Phase 2 Build, Telemetry & Supply-Chain Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  go-bridge-ci:
+    name: Go agy-cue-bridge CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+          cache-dependency-path: agy-cue-bridge/go.sum
+
+      - name: Vet, race-test, and build agy-cue-bridge
+        working-directory: agy-cue-bridge
+        run: |
+          go vet ./...
+          go test -race -count=1 -v ./...
+          go build -o "$RUNNER_TEMP/agy-cue-bridge" ./cmd/agy-cue-bridge
+
+  rust-observerd-ci:
+    name: Rust observerd CI & Cross-Binary E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go (for real agy-cue-bridge E2E binary)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+          cache-dependency-path: agy-cue-bridge/go.sum
+
+      - name: Build agy-cue-bridge for cross-binary E2E
+        working-directory: agy-cue-bridge
+        run: go build -o "$RUNNER_TEMP/agy-cue-bridge" ./cmd/agy-cue-bridge
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format, clippy, and cross-binary workspace tests
+        working-directory: observerd
+        env:
+          AGY_CUE_BRIDGE_BIN: ${{ runner.temp }}/agy-cue-bridge
+        run: |
+          cargo fmt --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace -- --nocapture
+
+  weaver-semconv-ci:
+    name: OTel Weaver V2 SemConv & Rego Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned OpenTelemetry Weaver v0.30.0 (SHA-256 verified)
+        run: |
+          WEAVER_TAR="$RUNNER_TEMP/weaver-x86_64-unknown-linux-gnu.tar.xz"
+          curl -fsSL "https://github.com/open-telemetry/weaver/releases/download/v0.30.0/weaver-x86_64-unknown-linux-gnu.tar.xz" -o "$WEAVER_TAR"
+          echo "2df1261d2418029ca881d90eb1409a1d187d0f807b0b5f2ca8569c7ff5eb7791  $WEAVER_TAR" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/weaver-bin"
+          tar -xJf "$WEAVER_TAR" --strip-components=1 -C "$RUNNER_TEMP/weaver-bin"
+          echo "$RUNNER_TEMP/weaver-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/weaver-bin/weaver" --version
+
+      - name: Run Weaver V2 registry & Rego policy checks
+        run: |
+          weaver registry check --future -r semconv/ -p semconv/policies/
+          weaver registry check --future --v2 -r semconv/ -p semconv/policies/
+
+  osv-scanner:
+    name: OSV-Scanner Vulnerability Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan Go and Rust lockfiles with OSV-Scanner
+        id: osv
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --lockfile=agy-cue-bridge/go.mod
+            --lockfile=observerd/Cargo.lock
+            --format=sarif
+            --output=osv-results.sarif
+
+      - name: Upload OSV-Scanner SARIF
+        if: always() && hashFiles('osv-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: osv-results.sarif
+
+  sbom-and-release-attest:
+    name: SBOM (CycloneDX/SPDX), Cosign & SLSA Provenance
+    needs: [go-bridge-ci, rust-observerd-ci, weaver-semconv-ci, osv-scanner]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+          cache-dependency-path: agy-cue-bridge/go.sum
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Build release binaries
+        run: |
+          mkdir -p dist
+          (cd agy-cue-bridge && go build -trimpath -ldflags="-s -w" -o ../dist/agy-cue-bridge ./cmd/agy-cue-bridge)
+          (cd observerd && cargo build --release --locked --bin observerd && cp target/release/observerd ../dist/observerd)
+
+      - name: Generate CycloneDX SBOM (GUAC-ready)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: "."
+          format: "cyclonedx-json"
+          output-file: "dist/kernel-phase2.cdx.json"
+          upload-artifact: "false"
+
+      - name: Generate SPDX SBOM (GUAC-ready)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: "."
+          format: "spdx-json"
+          output-file: "dist/kernel-phase2.spdx.json"
+          upload-artifact: "false"
+
+      - name: Generate deterministic SHA256SUMS
+        working-directory: dist
+        run: sha256sum agy-cue-bridge observerd kernel-phase2.cdx.json kernel-phase2.spdx.json > SHA256SUMS
+
+      - name: Install Sigstore Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Keyless Cosign sign SHA256SUMS bundle
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+
+      - name: Emit keyless Sigstore SLSA v1.1 build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/agy-cue-bridge
+            dist/observerd
+            dist/kernel-phase2.cdx.json
+            dist/kernel-phase2.spdx.json
+            dist/SHA256SUMS
+
+      - name: Upload Phase 2 binaries, SBOMs, and Cosign bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kernel-phase2-artifacts-${{ github.sha }}
+          path: dist/
+          retention-days: 30

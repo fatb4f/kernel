@@ -1,0 +1,134 @@
+{#- semconv/templates/github_discussion.md.j2
+    OpenTelemetry Weaver V2 Jinja2 / MiniJinja template rendering a kernel-brain
+    JSON snapshot (#BrainLedgerEntry with optional #GitHubConversationTarget)
+    into a clean GitHub Discussion / Issue / RFC Markdown body for go-github.
+
+    Security invariant: strictly strips all observerkernel.#DefaultRedactedKeys
+    (gen_ai.prompt, gen_ai.completion, auth.token, authorization, password,
+    api_key, pii.raw) plus any caller-provided redact_keys before rendering.
+-#}
+{%- set ctx = params if (params is defined and params is mapping and (params.entry is defined or params.entries is defined or params.schema_version is defined or params.title is defined)) else none -%}
+{%- if ctx is not none -%}
+  {%- set doc = ctx.entry if ctx.entry is defined else (ctx.entries[0] if (ctx.entries is defined and ctx.entries | length > 0) else ctx) -%}
+  {%- set extra_redacted = ctx.redact_keys | default([]) | map("lower") | list -%}
+{%- elif entry is defined -%}
+  {%- set doc = entry -%}
+  {%- set extra_redacted = redact_keys | default([]) | map("lower") | list -%}
+{%- elif entries is defined and entries | length > 0 -%}
+  {%- set doc = entries[0] -%}
+  {%- set extra_redacted = redact_keys | default([]) | map("lower") | list -%}
+{%- else -%}
+  {%- set doc = {
+    "schema_version": schema_version | default("brain.v1"),
+    "brain": brain | default("kernel"),
+    "thread_id": thread_id | default(none),
+    "slug": slug | default("untitled"),
+    "title": title | default("Untitled Kernel Proposal"),
+    "project": project | default("kernel"),
+    "category": category | default("engineering"),
+    "status": status | default("active"),
+    "updated_at": updated_at | default(""),
+    "target_brain": target_brain | default("kernel"),
+    "refs": refs | default([]),
+    "artifacts": artifacts | default([]),
+    "body": body | default({}),
+    "semconv_attrs": semconv_attrs | default({}),
+    "github": github | default(none)
+  } -%}
+  {%- set extra_redacted = redact_keys | default([]) | map("lower") | list -%}
+{%- endif -%}
+{%- set default_redacted = [
+  "gen_ai.prompt",
+  "gen_ai.completion",
+  "auth.token",
+  "authorization",
+  "password",
+  "api_key",
+  "pii.raw"
+] -%}
+{%- set body_obj = doc.body if (doc.body is defined and doc.body is mapping) else {} -%}
+{%- set refs_list = doc.refs if (doc.refs is defined and doc.refs is sequence) else [] -%}
+{%- set artifacts_list = doc.artifacts if (doc.artifacts is defined and doc.artifacts is sequence) else [] -%}
+{%- set raw_semconv = doc.semconv_attrs if (doc.semconv_attrs is defined and doc.semconv_attrs is mapping) else {} -%}
+{%- set gh = doc.github if (doc.github is defined and doc.github is mapping) else none -%}
+{%- set safe_semconv_rows -%}
+{%- for k, v in raw_semconv | items | sort -%}
+{%- set kl = k | lower -%}
+{%- if kl not in default_redacted and kl not in extra_redacted %}
+| `{{ k }}` | `{{ v }}` |
+{%- endif -%}
+{%- endfor -%}
+{%- endset -%}
+<!-- brain-ledger: schema_version={{ doc.schema_version | default("brain.v1") }} brain={{ doc.brain | default("kernel") }}{% if doc.thread_id is defined and doc.thread_id is not none and doc.thread_id != "" %} thread_id={{ doc.thread_id }}{% endif %} slug={{ doc.slug | default("untitled") }} updated_at={{ doc.updated_at | default("") }} -->
+
+# {% if gh is not none and gh.kind is defined %}[{{ gh.kind | upper }}] {% endif %}{{ doc.title | default("Untitled Kernel Proposal") }}
+
+| Field | Value |
+| :--- | :--- |
+| **Schema** | `{{ doc.schema_version | default("brain.v1") }}` |
+| **Brain / Project** | `{{ doc.brain | default("kernel") }}` / `{{ doc.project | default("kernel") }}` |
+| **Category / Status** | `{{ doc.category | default("engineering") }}` / `{{ doc.status | default("active") }}` |
+| **Target Brain** | `{{ doc.target_brain | default("kernel") }}` |
+{%- if doc.thread_id is defined and doc.thread_id is not none and doc.thread_id != "" %}
+| **Thread ID** | `{{ doc.thread_id }}` |
+{%- endif %}
+| **Slug** | `{{ doc.slug | default("untitled") }}` |
+| **Updated** | `{{ doc.updated_at | default("n/a") }}` |
+{%- if gh is not none %}
+| **GitHub Target** | `{{ gh.repo }}` (`{{ gh.kind }}`{% if gh.category is defined and gh.category is not none %}, category: `{{ gh.category }}`{% endif %}{% if gh.issueNum is defined and gh.issueNum is not none %}, #{{ gh.issueNum }}{% endif %}) |
+{%- if gh.labels is defined and gh.labels | length > 0 %}
+| **Labels** | {% for lbl in gh.labels %}`{{ lbl }}`{% if not loop.last %}, {% endif %}{% endfor %} |
+{%- endif %}
+{%- endif %}
+
+## Context & Goal
+
+{{ body_obj.context_and_goal | default("_No context recorded._") | trim }}
+
+## Decisions & Outputs
+
+{% if body_obj.decisions_and_outputs is defined and body_obj.decisions_and_outputs | length > 0 -%}
+{% for item in body_obj.decisions_and_outputs -%}
+- {{ item }}
+{% endfor -%}
+{% else -%}
+_No decisions or outputs recorded._
+{% endif %}
+## Next Actions
+
+{% if body_obj.next_actions is defined and body_obj.next_actions | length > 0 -%}
+{% for action in body_obj.next_actions -%}
+- [ ] {{ action }}
+{% endfor -%}
+{% else -%}
+_No next actions recorded._
+{% endif %}
+## Cross-References & Artifacts
+
+{% if refs_list | length > 0 -%}
+| Relation | URI | Note |
+| :--- | :--- | :--- |
+{% for r in refs_list -%}
+| `{{ r.rel }}` | `{{ r.uri }}` | {{ r.note }} |
+{% endfor -%}
+{% else -%}
+_No cross-references linked._
+{% endif -%}
+{% if artifacts_list | length > 0 %}
+**Artifacts:**
+{% for a in artifacts_list -%}
+- `{{ a }}`
+{% endfor -%}
+{% endif -%}
+{% if safe_semconv_rows | trim != "" %}
+<details>
+<summary>SemConv Governance Attributes (Redacted)</summary>
+
+| Attribute | Value |
+| :--- | :--- |
+{{ safe_semconv_rows | trim }}
+
+</details>
+{% endif %}
+---
+<sub>Rendered on demand from canonical <code>brain.v1</code> JSON via OpenTelemetry Weaver V2 Jinja2 (<code>semconv/templates/github_discussion.md.j2</code>) with <code>#DefaultRedactedKeys</code> scrubbing enabled.</sub>

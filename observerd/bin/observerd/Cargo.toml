@@ -1,0 +1,34 @@
+[package]
+name = "observerd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified External Observer daemon & multi-mode CLI binary"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "observerd"
+path = "src/main.rs"
+
+[dependencies]
+chrono.workspace = true
+clap.workspace = true
+observerd-actuate.workspace = true
+observerd-context.workspace = true
+observerd-guard.workspace = true
+observerd-ingest.workspace = true
+observerd-redact.workspace = true
+observerd-store.workspace = true
+observerd-sync.workspace = true
+observerd-weaver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

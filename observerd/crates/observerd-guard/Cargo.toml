@@ -1,0 +1,23 @@
+[package]
+name = "observerd-guard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fail-closed agy-cue-bridge NDJSON JSON-RPC 2.0 supervisor (<=150ms) and PreToolUse destructive git/fs/secret guard"
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+hex.workspace = true
+observerd-redact.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -5,3 +5,15 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+
+  - package-ecosystem: "gomod"
+    directory: "/agy-cue-bridge"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "cargo"
+    directory: "/observerd"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

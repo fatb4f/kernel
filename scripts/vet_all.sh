@@ -36,9 +36,10 @@ fi
 echo "==> [5/6] Verifying deterministic CONTRACTS.sha256 manifest"
 python3 scripts/contract_digest.py --check
 
-echo "==> [6/6] Optional toolchain checks (Weaver V2 semconv + agy-admin policy)"
+echo "==> [6/6] Optional toolchain checks (Weaver V2 semconv + Rego policies + agy-admin policy)"
 if command -v weaver >/dev/null 2>&1; then
-	weaver registry check --future -r semconv/
+	weaver registry check --future -r semconv/ -p semconv/policies/
+	weaver registry check --future --v2 -r semconv/ -p semconv/policies/
 else
 	echo "  SKIP: weaver not installed on PATH"
 fi

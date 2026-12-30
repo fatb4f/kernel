@@ -58,7 +58,7 @@ attributes:
           stability: development
         - id: shadow_audit
           value: shadow_audit
-          brief: Rule evaluated in non-actuating shadow mode pending #ShadowPromotionGate soak.
+          brief: "Rule evaluated in non-actuating shadow mode pending #ShadowPromotionGate soak."
           stability: development
         - id: quarantine_drop
           value: quarantine_drop
@@ -76,7 +76,7 @@ attributes:
 
   - key: agy.hypothesis.id
     type: string
-    brief: Stable identifier matching #SyntheticHypothesis.id in kernel_contract.cue.
+    brief: "Stable identifier matching #SyntheticHypothesis.id in kernel_contract.cue."
     stability: development
     examples: ["hyp-host-max-turns-breach", "hyp-gemini-mcp-write-denied"]
 
@@ -85,3 +85,190 @@ attributes:
     brief: Origin marker used for anti-recursion short-circuiting (all projected rules ignore telemetry.source == "weaver.live_check").
     stability: development
     examples: ["weaver.live_check", "agy.server", "agy.cue.bridge"]
+
+  - key: cue.eval.duration_ms
+    type: double
+    brief: Wall-clock duration in milliseconds spent evaluating a CUE edge unification request in agy-cue-bridge (must stay within eval_timeout_ms <= 150).
+    stability: development
+    examples: [2.4, 18.75]
+
+  - key: cue.bridge.fsm
+    type:
+      members:
+        - id: worker_watchdog
+          value: worker_watchdog
+          brief: Inner watchdog loop guarding worker turn count, respawn limits, and evaluation timeout bounds.
+          stability: development
+        - id: relay_dispatch
+          value: relay_dispatch
+          brief: Stateless client relay admission gate unified against plant.#RelayDispatchGate.
+          stability: development
+        - id: pre_tool_guard
+          value: pre_tool_guard
+          brief: Pre-tool invocation gate blocking destructive actions, raw secret exfiltration, and unapproved control-gated commands.
+          stability: development
+    brief: Finite state machine domain validated by agy-cue-bridge cue.v1.VetTransition.
+    stability: development
+    examples: ["worker_watchdog", "relay_dispatch", "pre_tool_guard"]
+
+  - key: cue.bridge.contract_digest
+    type: string
+    brief: Deterministic SHA-256 hex digest of CONTRACTS.sha256 bound to the evaluated CUE contract pack.
+    stability: development
+    examples: ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"]
+
+  - key: cue.bridge.verdict
+    type:
+      members:
+        - id: allow
+          value: allow
+          brief: Unification succeeded with zero violations; transition admitted.
+          stability: development
+        - id: deny
+          value: deny
+          brief: Unification failed, timed out (>150ms), or encountered a contract violation; transition blocked fail-closed.
+          stability: development
+    brief: Fail-closed decision returned by agy-cue-bridge matching plant.#CueBridgeVerdict.verdict.
+    stability: development
+    examples: ["allow", "deny"]
+
+  - key: cue.bridge.eligible
+    type: boolean
+    brief: "Indicates whether a shadow policy rule satisfied every #ShadowPromotionGate invariant in cue.v1.EvalPromotion."
+    stability: development
+    examples: [true, false]
+
+  - key: cue.bridge.violation_count
+    type: int
+    brief: Count of CUE unification or contract invariant violations emitted for the evaluation (must be 0 when verdict is allow).
+    stability: development
+    examples: [0, 2]
+
+  - key: observerd.rule.id
+    type: string
+    brief: "Stable identifier matching #PolicyRule.id and #ShadowPromotionGate.ruleId evaluated by observerd-weaver or cue.v1.EvalPromotion."
+    stability: development
+    examples: ["host.context.compaction_drift", "host.worker.max_turns"]
+
+  - key: observerd.rule.mode
+    type:
+      members:
+        - id: shadow
+          value: shadow
+          brief: "Non-actuating shadow audit mode collecting soak samples prior to #ShadowPromotionGate promotion."
+          stability: development
+        - id: enforce
+          value: enforce
+          brief: "Active enforcement mode promoted after satisfying #ShadowPromotionGate invariants."
+          stability: development
+    brief: Active evaluation mode of a policy rule matching observerkernel.#PolicyRule.mode.
+    stability: development
+    examples: ["shadow", "enforce"]
+
+spans:
+  - type: cue.bridge.vet_transition
+    kind: server
+    name:
+      note: Static JSON-RPC 2.0 handler span name `cue.bridge.vet_transition` for `agy-cue-bridge`.
+      templates:
+        - pattern: "cue.bridge.vet_transition"
+    brief: Fail-closed CUE edge and Gemara Layer 6 enforcement evaluation for a proposed FSM transition (`cue.v1.VetTransition`).
+    note: Every verdict span must carry Gemara policy/control/requirement/evaluation/enforcement attributes and `telemetry.source`. Any evaluation timeout (>150ms), parse error, or bridge failure MUST coerce to `gemara.enforcement.action = "deny"`.
+    stability: development
+    attributes:
+      - ref: gemara.policy.id
+        requirement_level: required
+      - ref: gemara.control.id
+        requirement_level: required
+      - ref: gemara.assessment_requirement.id
+        requirement_level: required
+      - ref: gemara.evaluation.result
+        requirement_level: required
+      - ref: gemara.enforcement.action
+        requirement_level: required
+      - ref: telemetry.source
+        requirement_level: required
+      - ref: cue.bridge.fsm
+        requirement_level: required
+      - ref: cue.bridge.contract_digest
+        requirement_level: required
+      - ref: cue.bridge.verdict
+        requirement_level: required
+      - ref: cue.eval.duration_ms
+        requirement_level: recommended
+      - ref: cue.bridge.violation_count
+        requirement_level: recommended
+      - ref: agy.synthetic.hypothesis
+        requirement_level:
+          conditionally_required: If and only if the evaluated transition originates from a synthetic probe.
+      - ref: agy.hypothesis.id
+        requirement_level:
+          conditionally_required: If `agy.synthetic.hypothesis` is `true`.
+
+  - type: cue.bridge.eval_promotion
+    kind: server
+    name:
+      note: Static JSON-RPC 2.0 handler span name `cue.bridge.eval_promotion` for `agy-cue-bridge`.
+      templates:
+        - pattern: "cue.bridge.eval_promotion"
+    brief: Fail-closed CUE edge and Gemara Layer 5 evaluation of `#ShadowPromotionGate` eligibility (`cue.v1.EvalPromotion`).
+    note: Validates soak threshold (`>= 100`), zero real-traffic false positives, 100% synthetic hypothesis recall, and zero quarantine leaks before promoting a shadow rule to enforce.
+    stability: development
+    attributes:
+      - ref: gemara.policy.id
+        requirement_level: required
+      - ref: gemara.control.id
+        requirement_level: required
+      - ref: gemara.assessment_requirement.id
+        requirement_level: required
+      - ref: gemara.evaluation.result
+        requirement_level: required
+      - ref: gemara.enforcement.action
+        requirement_level: required
+      - ref: telemetry.source
+        requirement_level: required
+      - ref: observerd.rule.id
+        requirement_level: required
+      - ref: cue.bridge.contract_digest
+        requirement_level: required
+      - ref: cue.bridge.eligible
+        requirement_level: required
+      - ref: cue.eval.duration_ms
+        requirement_level: recommended
+      - ref: cue.bridge.violation_count
+        requirement_level: recommended
+
+metrics:
+  - name: observerd.redact.quarantine_drops
+    instrument: counter
+    unit: "{span}"
+    brief: Cumulative count of synthetic hypothesis telemetry spans dropped at the `observerd-redact` quarantine boundary before persistence or export.
+    note: Enforces `syntheticLeakedToProd == 0` for all spans marked with `agy.synthetic.hypothesis == true`.
+    stability: development
+    attributes:
+      - ref: agy.synthetic.hypothesis
+        requirement_level: required
+      - ref: agy.hypothesis.id
+        requirement_level: recommended
+      - ref: gemara.enforcement.action
+        requirement_level: required
+      - ref: telemetry.source
+        requirement_level: required
+
+  - name: observerd.weaver.shadow_soak_samples
+    instrument: counter
+    unit: "{sample}"
+    brief: Cumulative count of non-synthetic live telemetry observations evaluated in shadow mode toward `#ShadowPromotionGate` soak thresholds.
+    note: Excludes spans with `telemetry.source == "weaver.live_check"` (anti-recursion) and spans with `agy.synthetic.hypothesis == true` (quarantine isolation).
+    stability: development
+    attributes:
+      - ref: observerd.rule.id
+        requirement_level: required
+      - ref: observerd.rule.mode
+        requirement_level: required
+      - ref: gemara.control.id
+        requirement_level: recommended
+      - ref: gemara.evaluation.result
+        requirement_level: required
+      - ref: telemetry.source
+        requirement_level: required

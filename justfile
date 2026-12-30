@@ -31,6 +31,26 @@ relay-smoke:
 # Full offline CI parity gate
 ci: vet lint-scripts relay-smoke
 
+# Run Go agy-cue-bridge vet and race-enabled unit tests
+test-bridge:
+    cd agy-cue-bridge && go vet ./... && go test -race -count=1 ./...
+
+# Run Rust observerd format, strict clippy, and unit/integration tests
+test-observerd:
+    cd observerd && cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+
+# Build real agy-cue-bridge and run full cross-binary Go + Rust E2E suite
+test-e2e-bridge:
+    tmpbin="$(mktemp -d)/agy-cue-bridge"; trap 'rm -rf "$(dirname "$tmpbin")"' EXIT; (cd agy-cue-bridge && go build -o "$tmpbin" ./cmd/agy-cue-bridge) && (cd observerd && AGY_CUE_BRIDGE_BIN="$tmpbin" cargo test --workspace)
+
+# Validate OTel Weaver V2 semconv registry & Rego policies (default + --v2)
+check-semconv:
+    weaver registry check --future -r semconv/ -p semconv/policies/
+    weaver registry check --future --v2 -r semconv/ -p semconv/policies/
+
+# Full Phase 2 local verification gate (contracts + bridge + observerd fmt/clippy + cross-binary E2E + semconv)
+ci-phase2: ci test-bridge test-observerd test-e2e-bridge check-semconv
+
 # Verify portable systemd --user unit syntax (local Linux host)
 verify-systemd:
     systemd-analyze --user verify ops/systemd/*.slice ops/systemd/*.service ops/systemd/*.path

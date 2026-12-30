@@ -1,0 +1,112 @@
+{#- semconv/templates/notebook_digest.md.j2
+    OpenTelemetry Weaver V2 Jinja2 / MiniJinja template rendering a bounded list
+    of canonical brain.v1 JSON ledger snapshots (#BrainLedgerEntry) into a compact
+    rolling Markdown digest enforcing NotebookLM's <= 300 source cap
+    (#OuterNotebookObserver.maxSources / #MarkdownRenderRequest.max_sources).
+
+    Security invariant: strictly strips all observerkernel.#DefaultRedactedKeys
+    plus any caller-provided redact_keys from every snapshot's semconv_attrs.
+-#}
+{%- set ctx = params if (params is defined and params is mapping and (params.entries is defined or params.snapshots is defined or params.entry is defined)) else none -%}
+{%- if ctx is not none -%}
+  {%- set all_entries = ctx.entries if ctx.entries is defined else (ctx.snapshots if ctx.snapshots is defined else ([ctx.entry] if ctx.entry is defined else [])) -%}
+  {%- set req_cap = ctx.max_sources | default(300) -%}
+  {%- set digest_title = ctx.title | default("Rolling Brain Ledger Digest") -%}
+  {%- set generated_at = ctx.generated_at | default("") -%}
+  {%- set extra_redacted = ctx.redact_keys | default([]) | map("lower") | list -%}
+{%- else -%}
+  {%- set all_entries = entries if entries is defined else (snapshots if snapshots is defined else ([entry] if entry is defined else [])) -%}
+  {%- set req_cap = max_sources | default(300) -%}
+  {%- set digest_title = title | default("Rolling Brain Ledger Digest") -%}
+  {%- set generated_at = generated_at | default("") -%}
+  {%- set extra_redacted = redact_keys | default([]) | map("lower") | list -%}
+{%- endif -%}
+{%- set req_cap_int = req_cap | int -%}
+{%- set effective_cap = 300 if req_cap_int > 300 else (0 if req_cap_int < 0 else req_cap_int) -%}
+{%- set total_count = all_entries | length -%}
+{%- set bounded_entries = all_entries[:effective_cap] -%}
+{%- set included_count = bounded_entries | length -%}
+{%- set omitted_count = total_count - included_count -%}
+{%- set default_redacted = [
+  "gen_ai.prompt",
+  "gen_ai.completion",
+  "auth.token",
+  "authorization",
+  "password",
+  "api_key",
+  "pii.raw"
+] -%}
+---
+schema_version: "brain.v1"
+kind: "notebook_digest"
+title: {{ digest_title | tojson }}
+{%- if generated_at != "" %}
+generated_at: {{ generated_at | tojson }}
+{%- endif %}
+max_sources_cap: {{ effective_cap }}
+total_entries: {{ total_count }}
+included_entries: {{ included_count }}
+omitted_entries: {{ omitted_count }}
+---
+
+# {{ digest_title }}
+
+> **Digest Summary:** `{{ included_count }}` of `{{ total_count }}` `brain.v1` snapshot(s) rendered (NotebookLM source cap: `<= {{ effective_cap }}` / hard ceiling `300`){% if generated_at != "" %} | **Generated:** `{{ generated_at }}`{% endif %}
+{%- if omitted_count > 0 %}
+
+> **Cap Notice:** `{{ omitted_count }}` older snapshot(s) were omitted to enforce `#OuterNotebookObserver.maxSources <= 300`.
+{%- endif %}
+
+## Snapshot Index
+
+{% if included_count > 0 -%}
+| # | Updated | Brain | Project | Status | Target | Thread / Slug |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+{% for doc in bounded_entries -%}
+| {{ loop.index }} | `{{ doc.updated_at | default("n/a") }}` | `{{ doc.brain | default("kernel") }}` | `{{ doc.project | default("kernel") }}` | `{{ doc.status | default("active") }}` | `{{ doc.target_brain | default("none") }}` | {{ doc.title | default(doc.slug | default("untitled")) }} (`{{ doc.slug | default("untitled") }}`) |
+{% endfor -%}
+{% else -%}
+_No `brain.v1` snapshots matched this digest window._
+{% endif -%}
+{% for doc in bounded_entries %}
+{%- set body_obj = doc.body if (doc.body is defined and doc.body is mapping) else {} -%}
+{%- set refs_list = doc.refs if (doc.refs is defined and doc.refs is sequence) else [] -%}
+{%- set artifacts_list = doc.artifacts if (doc.artifacts is defined and doc.artifacts is sequence) else [] -%}
+{%- set raw_semconv = doc.semconv_attrs if (doc.semconv_attrs is defined and doc.semconv_attrs is mapping) else {} -%}
+{%- set safe_tags -%}
+{%- for k, v in raw_semconv | items | sort -%}
+{%- set kl = k | lower -%}
+{%- if kl not in default_redacted and kl not in extra_redacted -%}
+`{{ k }}={{ v }}`{{ " " }}
+{%- endif -%}
+{%- endfor -%}
+{%- endset %}
+---
+
+## {{ loop.index }}. {{ doc.title | default("Untitled Brain Ledger Entry") }}
+
+- **Metadata:** `brain={{ doc.brain | default("kernel") }}` | `project={{ doc.project | default("kernel") }}` | `category={{ doc.category | default("engineering") }}` | `status={{ doc.status | default("active") }}` | `target={{ doc.target_brain | default("none") }}` | `updated={{ doc.updated_at | default("n/a") }}`{% if doc.thread_id is defined and doc.thread_id is not none and doc.thread_id != "" %} | `thread={{ doc.thread_id }}`{% endif %}
+{%- if safe_tags | trim != "" %}
+- **SemConv:** {{ safe_tags | trim }}
+{%- endif %}
+
+**Context & Goal:** {{ body_obj.context_and_goal | default("_None recorded._") | trim }}
+{% if body_obj.decisions_and_outputs is defined and body_obj.decisions_and_outputs | length > 0 %}
+**Decisions & Outputs:**
+{% for item in body_obj.decisions_and_outputs -%}
+- {{ item }}
+{% endfor -%}
+{% endif -%}
+{% if body_obj.next_actions is defined and body_obj.next_actions | length > 0 %}
+**Next Actions:**
+{% for action in body_obj.next_actions -%}
+- [ ] {{ action }}
+{% endfor -%}
+{% endif -%}
+{% if refs_list | length > 0 %}
+**Refs:** {% for r in refs_list %}`{{ r.rel }}`: `{{ r.uri }}` ({{ r.note }}){% if not loop.last %}; {% endif %}{% endfor %}
+{% endif -%}
+{% if artifacts_list | length > 0 %}
+**Artifacts:** {% for a in artifacts_list %}`{{ a }}`{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif -%}
+{% endfor %}

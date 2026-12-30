@@ -29,19 +29,19 @@ attributes:
 
   - key: brain.project
     type: string
-    brief: Lowercase kebab-case project slug matching #BrainLedgerEntry.project.
+    brief: "Lowercase kebab-case project slug matching #BrainLedgerEntry.project."
     stability: development
     examples: ["kernel", "agy-admin-golang"]
 
   - key: brain.thread.id
     type: string
-    brief: Stable thread identifier (e.g. c_<hex>) matching #BrainLedgerEntry.thread_id.
+    brief: "Stable thread identifier (e.g. c_<hex>) matching #BrainLedgerEntry.thread_id."
     stability: development
     examples: ["c_example0001"]
 
   - key: brain.slug
     type: string
-    brief: Lowercase kebab-case thread slug matching #BrainLedgerEntry.slug.
+    brief: "Lowercase kebab-case thread slug matching #BrainLedgerEntry.slug."
     stability: development
     examples: ["kernel-vcs-gemara-weaver-ledger"]
 
@@ -132,7 +132,7 @@ attributes:
 
   - key: observer.domain
     type: string
-    brief: Canonical #DomainRegistry domain identifier correlated with the ledger entry or span.
+    brief: "Canonical #DomainRegistry domain identifier correlated with the ledger entry or span."
     stability: development
     examples: ["host-workstation-observer", "personal-brain-ledger", "gemini-customize-labs-observer"]
 
@@ -141,3 +141,33 @@ attributes:
     brief: Semantic version tag of the active CUE contract pack governing the event or snapshot.
     stability: development
     examples: ["1.1.0-edge"]
+
+  - key: brain.schema_version
+    type:
+      members:
+        - id: brain_v1
+          value: brain.v1
+          brief: Canonical v1 JSON brain ledger schema defined in kernel/brain_ledger_schema.cue.
+          stability: development
+    brief: "Schema version discriminator matching #BrainLedgerEntry.schema_version."
+    stability: development
+    examples: ["brain.v1"]
+
+  - key: brain.github.kind
+    type:
+      members:
+        - id: discussion
+          value: discussion
+          brief: GitHub Discussions thread routed by the go-github pipeline.
+          stability: development
+        - id: issue
+          value: issue
+          brief: GitHub Issue routed by the go-github pipeline.
+          stability: development
+        - id: rfc
+          value: rfc
+          brief: Architecture RFC thread routed by the go-github pipeline.
+          stability: development
+    brief: Target GitHub conversation kind matching observerkernel.#GitHubConversationTarget.kind.
+    stability: development
+    examples: ["discussion", "issue", "rfc"]

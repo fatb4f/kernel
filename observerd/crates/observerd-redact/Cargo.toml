@@ -1,0 +1,17 @@
+[package]
+name = "observerd-redact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Streaming attribute scrubber, quarantine drop gate, and anti-recursion telemetry filter for observerd"
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

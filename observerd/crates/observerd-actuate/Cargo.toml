@@ -1,0 +1,16 @@
+[package]
+name = "observerd-actuate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sub-5ms statusline formatter, observe-only/dry-run actuator boundary, and read-only A2UI 1.0 status HTTP endpoint (:4319)"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true

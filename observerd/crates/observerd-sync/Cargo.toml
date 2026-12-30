@@ -1,0 +1,21 @@
+[package]
+name = "observerd-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Bounded rolling Markdown digest generator and dry-run safe rate-limited rclone sync seam"
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+observerd-redact.workspace = true
+observerd-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
