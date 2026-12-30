@@ -11,7 +11,9 @@ import sys
 CANONICAL_FILES = [
     "cue.mod/module.cue",
     "host-brain/plant_contract.cue",
+    "host-brain/relay_contract.cue",
     "host-brain/workstation_blueprint.md",
+    "kernel/brain_ledger_schema.cue",
     "kernel/daemon_consolidation_blueprint.md",
     "kernel/daemon_consolidation_contract.cue",
     "kernel/kernel_blueprint.md",

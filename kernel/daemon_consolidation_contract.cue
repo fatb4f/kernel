@@ -1,10 +1,12 @@
 // External Observer Adaptive Feedback Controller — Unified Rust Daemon & Multi-Domain Consolidation Contract
 // Toolchain target: cue edge (cuelang.org/go@master)
-// Version: 1.0.0-edge
+// Version: 1.1.0-edge
 // References:
 //   - kernel/kernel_contract.cue
+//   - kernel/brain_ledger_schema.cue
 //   - projections/host/host_projection.cue
 //   - host-brain/plant_contract.cue
+//   - host-brain/relay_contract.cue
 package observerkernel
 
 // 1. Canonical Domain Registry (all domains isomorphic to #ObserverKernel)
@@ -18,6 +20,7 @@ package observerkernel
 	innerLoopOwner:     "observerd" | "hachineo_leaf" | "none"
 	outerObserver:      "gemini_notebook"
 	actuationBoundary:  "fail_closed_cue" | "human_only" | "readonly_edge_sync"
+	gemaraExport:       bool
 	primaryEmitters:    [...string]
 	upstreamReferences: [...string]
 }
@@ -32,6 +35,7 @@ package observerkernel
 			innerLoopOwner:    "observerd"
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "fail_closed_cue"
+			gemaraExport:      false
 			primaryEmitters:   ["agy-server", "agy-cli-panes", "agy-admin-otel", "wezterm-osc7501", "nvim-rpc"]
 			upstreamReferences: [
 				"Ostrakon", "AGY Vitals", "Antigravity Limit Notifier", "ContextRadar",
@@ -48,6 +52,7 @@ package observerkernel
 			innerLoopOwner:    "hachineo_leaf"
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "readonly_edge_sync"
+			gemaraExport:      false
 			primaryEmitters:   ["hachineo-agy-cli", "termux-local-tools", "android-work-island"]
 			upstreamReferences: [
 				"chenshi723/hachineo", "Verre", "Multigravity",
@@ -61,9 +66,10 @@ package observerkernel
 			innerLoopOwner:    "observerd"
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "fail_closed_cue"
+			gemaraExport:      true // Layer 5 Evaluation Logs & Layer 6 Enforcement Logs
 			primaryEmitters:   ["pos-webhooks", "inventory-feeds", "scheduling-portal", "marketing-analytics"]
 			upstreamReferences: [
-				"n8n", "Google Workspace Suite", "Daily Work Summary", "SRE Extension",
+				"n8n", "Google Workspace Suite", "Daily Work Summary", "SRE Extension", "OpenSSF Gemara",
 			]
 		},
 		{
@@ -74,9 +80,10 @@ package observerkernel
 			innerLoopOwner:    "none"
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "human_only"
+			gemaraExport:      true // Optional Layer 5/7 structured evidence trail (Drive-only, never Git)
 			primaryEmitters:   ["gdrive-case-folder", "manual-portal-ocr"]
 			upstreamReferences: [
-				"NotebookLM via Antigravity", "Antigravity Research Kit", "Google Workspace Suite",
+				"NotebookLM via Antigravity", "Antigravity Research Kit", "Google Workspace Suite", "OpenSSF Gemara",
 			]
 		},
 		{
@@ -87,7 +94,8 @@ package observerkernel
 			innerLoopOwner:    "observerd"
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "fail_closed_cue"
-			primaryEmitters:   ["agy-brain", "gemini-brain", "host-brain", "rolling-digests"]
+			gemaraExport:      false // Uses native SemConv + Weaver + CUE JSON ledger
+			primaryEmitters:   ["agy-brain", "gemini-brain", "kernel-brain", "host-brain", "rolling-digests"]
 			upstreamReferences: [
 				"COG Second Brain", "NotebookLM via Antigravity", "Daily Work Summary",
 				"cc-suite", "IDE & AI Rules Sync", "Antigravity Meta Plugin Kit", "Skill Forge",
@@ -133,6 +141,7 @@ package observerkernel
 		"observerd statusline",
 		"observerd mcp-stdio",
 		"observerd digest",
+		"observerd render-md",
 	]
 
 	subsystems: [
@@ -154,11 +163,11 @@ package observerkernel
 		},
 		{
 			crate:             "observerd-weaver"
-			responsibility:    "Embedded Rust-native OTel Weaver V2 live-check auditor, synthetic hypothesis emitter, and #ShadowPromotionGate soak tracker (minSoakSamples >= 100, FP=0, Leak=0)."
+			responsibility:    "Embedded Rust-native OTel Weaver V2 live-check auditor, SemConv codegen/Jinja2 renderer, synthetic hypothesis emitter, and #ShadowPromotionGate soak tracker (minSoakSamples >= 100, FP=0, Leak=0)."
 			replacesUpstream:  ["weaver CLI script wrapper"]
 			zeroLLMHotPath:    true
 			failClosed:        true
-			exposedInterfaces: ["cue.v1.EvalPromotion"]
+			exposedInterfaces: ["cue.v1.EvalPromotion", "cue.v1.RenderMarkdown"]
 		},
 		{
 			crate:             "observerd-context"
@@ -178,7 +187,7 @@ package observerkernel
 		},
 		{
 			crate:             "observerd-store"
-			responsibility:    "Unified SQLite WAL + FTS5 + CAS Markdown store with Litestream replication, local NATS JetStream leaf bus, and cross-session memory queries."
+			responsibility:    "Unified SQLite WAL + FTS5 + canonical brain.v1 JSON store with Litestream replication, local NATS JetStream leaf bus, and cross-session memory queries."
 			replacesUpstream:  ["agy-memory", "Claude Note", "AgentMeshMessenger", "Antigravity Status Bar"]
 			zeroLLMHotPath:    true
 			failClosed:        true
@@ -194,11 +203,11 @@ package observerkernel
 		},
 		{
 			crate:             "observerd-sync"
-			responsibility:    "DuckDB analytical rollup compiling bounded rolling Markdown digests and syncing /External Observer Adaptive Feedback Controller to Google Drive via rclone for Gemini & Notebooks."
+			responsibility:    "DuckDB analytical rollup compiling canonical JSON snapshots into on-demand Weaver Jinja2 Markdown digests, one-way Git->Drive mirrors, optional OpenSSF Gemara Layer 5/6 exports, and kernel-brain/threads -> go-github conversation pipeline feeds."
 			replacesUpstream:  ["Daily Work Summary", "NotebookLM via Antigravity (local rollup)"]
 			zeroLLMHotPath:    true
 			failClosed:        false
-			exposedInterfaces: ["observerd digest", "systemd-timer:brain-ledger-digest.timer"]
+			exposedInterfaces: ["observerd digest", "observerd render-md", "systemd-timer:brain-ledger-digest.timer"]
 		},
 	]
 }
@@ -207,9 +216,11 @@ package observerkernel
 #SurfaceMesh: {
 	surfaces: {
 		host: {
-			role:       "Local Linux systemd --user plant (WezTerm, Neovim, Fuzzel, app2unit slices)"
-			busToCore:  "uds_and_otlp_loopback"
-			maxLatency: "150ms"
+			role:              "Local Linux systemd --user plant (WezTerm, Neovim, Fuzzel, app2unit slices) on local POSIX workspace"
+			busToCore:         "uds_and_otlp_loopback"
+			maxLatency:        "150ms"
+			codeWorkspace:     "local_posix_git"
+			brainLedgerAccess: "systemd_path_rclone_copy_or_off_hot_path_mount"
 		}
 		agy: {
 			role:      "Primary local coding/execution agent (agy-server :4400 + CLI panes + thin skill packs)"
@@ -225,20 +236,22 @@ package observerkernel
 			telemetry: "zero_third_party_telemetry"
 		}
 		gdrive_ledger: {
-			role:       "Canonical durable state & cross-brain contract mirror (/External Observer Adaptive Feedback Controller)"
-			layout:     ["kernel/", "projections/", "references/", "agy-brain/", "gemini-brain/", "host-brain/", "Private Case Files/"]
-			syncEngine: "rclone_checkpointed_micro_batch"
+			role:          "Canonical durable JSON state & cross-brain contract mirror (/External Observer Adaptive Feedback Controller)"
+			canonicalMime: "application/json"
+			layout:        ["kernel/", "kernel-brain/", "projections/", "references/", "agy-brain/", "gemini-brain/", "host-brain/", "Private Case Files/"]
+			syncEngine:    "one_way_git_to_drive_and_rclone_checkpointed_micro_batch"
+			githubFeed:    "kernel-brain/threads/*.json -> go-github conversation-centric pipeline"
 		}
 		gemini_cloud: {
-			role:           "Outer semantic observer: Gemini Agent (brain-ledger + readonly MCP), Gemini Notebooks (<=300 sources), Mind Maps"
+			role:           "Outer semantic observer: Gemini Agent (brain-ledger JSON + readonly MCP), Gemini Notebooks (<=300 sources over Jinja2-rendered .md digests), Mind Maps"
 			actuation:      false
-			feedbackToCore: "gemini-brain/threads/handoff_*.md -> observerd -> agy-cue-bridge -> human_confirm -> agy"
+			feedbackToCore: "gemini-brain/threads/handoff_*.json -> observerd -> agy-cue-bridge -> human_confirm -> agy"
 		}
 	}
 }
 
 #DaemonConsolidationSpec: {
-	schemaVersion: "1.0.0-edge"
+	schemaVersion: "1.1.0-edge"
 	registry:      #DomainRegistry
 	daemon:        #UnifiedRustDaemon
 	mesh:          #SurfaceMesh

@@ -1,5 +1,5 @@
 // External Observer Adaptive Feedback Controller — Gemini Customize, Labs & Notebooks Projection
-// Instantiates observerkernel.#ObserverKernel for the cloud outer-observer & Customize/Labs plane.
+// Instantiates observerkernel.#ObserverKernel (v1.1.0-edge) for the cloud outer-observer & Customize/Labs plane.
 // Toolchain target: cue edge (cuelang.org/go@master)
 // References:
 //   - kernel/kernel_contract.cue
@@ -62,8 +62,8 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			kind:         "documented_api"
 			ownership:    "internal_controlled"
 			signals:      ["logs"]
-			schemaSource: "brain.v1"
-			readOnly:     false // append-only to gemini-brain/threads; agy-brain strictly read-only
+			schemaSource: "brain.v1 (application/json)"
+			readOnly:     false // append-only JSON to gemini-brain/threads & kernel-brain/threads; agy-brain strictly read-only
 		},
 		{
 			id:           "observerd-mcp-ro"
@@ -95,6 +95,7 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 		antiRecursionSource: "weaver.live_check"
 		registryPaths: [
 			"$XDG_CONFIG_HOME/telemetryd/registry/gemini_mcp",
+			"$XDG_CONFIG_HOME/telemetryd/registry/brain",
 		]
 		rules: [
 			{
@@ -110,6 +111,14 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 				origin:             "authored"
 				mode:               "enforce"
 				namespace:          "gemini.notebook"
+				antiRecursionGuard: "telemetry.source != \"weaver.live_check\""
+				promotedBy:         "gemini_projection.cue"
+			},
+			{
+				id:                 "gemini.ledger.json_canonical_only"
+				origin:             "authored"
+				mode:               "enforce"
+				namespace:          "brain.ledger"
 				antiRecursionGuard: "telemetry.source != \"weaver.live_check\""
 				promotedBy:         "gemini_projection.cue"
 			},
@@ -205,15 +214,27 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 				confirm: false
 			},
 			{
+				name:    "observerd.mcp.request_md_export"
+				kind:    "observe_readonly"
+				target:  "observerd-weaver"
+				confirm: false
+			},
+			{
 				name:    "ledger.handoff.propose_to_agy"
 				kind:    "control_gated"
-				target:  "gemini-brain/threads/handoff_*.md"
+				target:  "gemini-brain/threads/handoff_*.json"
+				confirm: true
+			},
+			{
+				name:    "ledger.kernel_discussion.sync"
+				kind:    "control_gated"
+				target:  "kernel-brain/threads/summary_*.json"
 				confirm: true
 			},
 		]
 	}
 
-	// 8. Outer Semantic Observer (Gemini Notebooks + Mind Maps)
+	// 8. Outer Semantic Observer (Gemini Notebooks consume Jinja2-rendered .md digests, not raw .json)
 	outerObserver: {
 		platform:         "gemini_notebook"
 		actuationAllowed: false
@@ -223,9 +244,11 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 		rollingDigests: [
 			"/External Observer Adaptive Feedback Controller/kernel/kernel_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/daemon_consolidation_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/brain_ledger_schema.cue",
 			"/External Observer Adaptive Feedback Controller/projections/host/host_projection.cue",
 			"/External Observer Adaptive Feedback Controller/projections/gemini/gemini_projection.cue",
 			"/External Observer Adaptive Feedback Controller/agy-brain/threads/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/kernel-brain/threads/rolling_digest_latest.md",
 			"/External Observer Adaptive Feedback Controller/host-brain/telemetry_digest_latest.md",
 		]
 		outputs: [
@@ -234,6 +257,42 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			"candidate_hypothesis",
 			"handoff_proposal",
 		]
+	}
+
+	// 9. VCS Boundary, Canonical JSON Ledger & Gemara Policy
+	vcsBoundary: {
+		sourceOfTruth: "git_github"
+		syncDirection: "one_way_git_to_drive"
+		gitTracked: [
+			"kernel/",
+			"projections/gemini/",
+			"skills/",
+		]
+		privateOnly: []
+		driveOnly: [
+			"gemini-brain/",
+			"kernel-brain/",
+			"references/",
+		]
+		neverInGit:      ["Private Case Files/"]
+		codeWorkspaceFs: "local_posix"
+		brainAccessMode: "systemd_path_rclone_copy"
+	}
+
+	ledgerFormat: {
+		canonicalMime:       "application/json"
+		canonicalExtension:  ".json"
+		schemaSource:        "otel_semconv_weaver_cue_hybrid"
+		markdownRendering:   "on_demand_weaver_jinja2_cue"
+		notebookDigestExt:   ".md"
+		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+		githubPipeline:      "go_github_conversation_centric"
+		mutateKernelOnSync:  false
+	}
+
+	gemaraProjection: {
+		enabled:        false // Raw brain.v1 conversation threads stay outside Gemara GRC logs
+		hotPathAllowed: false
 	}
 }
 

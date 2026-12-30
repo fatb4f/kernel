@@ -1,0 +1,19 @@
+[Unit]
+Description=Stateless agy client relay dispatcher (pre-observerd)
+Documentation=https://github.com/fatb4f/kernel
+After=agy-server.service
+Wants=agy-server.service
+StartLimitIntervalSec=60s
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+Slice=background.slice
+WorkingDirectory=%h/src/kernel
+EnvironmentFile=-%E/agy-relay/env
+ExecStart=/usr/bin/bash %h/src/kernel/scripts/agy_relay.sh dispatch
+TimeoutStartSec=180s
+NoNewPrivileges=yes
+UMask=0077
+StandardOutput=journal
+StandardError=journal

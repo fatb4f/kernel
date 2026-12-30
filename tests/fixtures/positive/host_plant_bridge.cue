@@ -55,6 +55,8 @@ cross_contract_parity: {
 	raw_prompt_match:   host.host_projection.telemetry.captureRawPrompts & host_plant_instance.plant.services.telemetryd.capture_raw_prompts
 	quarantine_match:   host.host_projection.telemetry.quarantineDropAttr & host_plant_instance.plant.services.telemetryd.quarantine_drop_attr
 	shadow_mode_match:  host.host_projection.telemetry.liveCheckShadow & host_plant_instance.controller.weaver.live_check_shadow
+	gemara_hot_match:   host.host_projection.gemaraProjection.hotPathAllowed & host_plant_instance.controller.gemara_hot_path
+	server_mem_match:   host.host_runtime_bindings.systemd_slices["app-agy-server.slice"].mem_max & host_plant_instance.plant.services.agy_server.memory_max
 }
 
 // 4. Verify every SyntheticHypothesis in host and gemini projections targets a declared ruleId

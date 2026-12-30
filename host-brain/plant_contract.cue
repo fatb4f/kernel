@@ -33,7 +33,17 @@ package plant
 	args:       [...string]
 }
 
+#StoragePolicy: {
+	code_workspace_fs:      "local_posix" // Git repos stay on local ext4/btrfs; never rclone FUSE
+	brain_ledger_mode:      *"systemd_path_rclone_copy" | "rclone_mount_off_hot_path" | "systemd_timer_rclone_copy"
+	brain_ledger_mime:      "application/json"
+	md_export_engine:       "weaver_jinja2_cue_on_demand"
+	hot_path_touches_mount: false
+}
+
 #Plant: {
+	storage: #StoragePolicy
+
 	wezterm: {
 		mux_domain:       "local"
 		enable_tab_bar:   false
@@ -58,7 +68,7 @@ package plant
 			memory_max: "2G"
 			osc_7501:   true
 			bin:        "agy"
-			args:       ["--connect", "http://127.0.0.1:4400"]
+			args:       ["--server"]
 		}
 	}
 
@@ -66,6 +76,8 @@ package plant
 		agy_server: {
 			unit_type:   "service"
 			slice:       "app-agy-server.slice"
+			memory_high: "4G"
+			memory_max:  "6G"
 			listen_addr: "127.0.0.1:4400"
 			otlp_export: "http://127.0.0.1:4318"
 		}
@@ -107,8 +119,10 @@ package plant
 		pipeline_mode:     "rust_native" // cargo +nightly -Zscript retired
 		live_check_shadow: true
 		synthetic_emitter: true
+		jinja2_md_export:  true
 		promotion_gate:    #ShadowPromotionGate
 	}
+	gemara_hot_path: false // Optional downstream export only via observerd-sync/CI
 }
 
 #Actuators: {
@@ -126,7 +140,7 @@ package plant
 }
 
 #WorkstationContract: {
-	schema_version: "1.0.0-edge"
+	schema_version: "1.1.0-edge"
 	plant:          #Plant
 	controller:     #ObserverController
 	actuators:      #Actuators

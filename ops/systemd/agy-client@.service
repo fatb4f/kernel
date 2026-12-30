@@ -1,0 +1,20 @@
+[Unit]
+Description=Stateless Antigravity CLI relay client (%i)
+Documentation=https://github.com/fatb4f/kernel
+BindsTo=agy-server.service
+After=agy-server.service
+
+[Service]
+Type=simple
+Slice=app-agy-cli.slice
+WorkingDirectory=%h/src/kernel
+EnvironmentFile=-%E/agy-relay/env
+EnvironmentFile=-%t/agy-relay/jobs/%i.env
+ExecStart=/usr/bin/bash %h/src/kernel/scripts/agy_client_run.sh %i
+Restart=no
+TimeoutStopSec=20s
+KillMode=mixed
+NoNewPrivileges=yes
+UMask=0077
+StandardOutput=journal
+StandardError=journal

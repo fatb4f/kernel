@@ -1,4 +1,6 @@
 # Build, tool, and runtime artifacts
+.env
+.env.local
 *.log
 *.bak
 dist/

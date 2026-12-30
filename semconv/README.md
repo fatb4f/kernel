@@ -15,6 +15,10 @@ This directory houses the **OpenTelemetry Weaver V2** (`definition_manifest/2.0`
 | `agy.hypothesis.id` | `#SyntheticHypothesis.id` | Correlates synthetic probe telemetry back to its CUE-defined hypothesis ID. |
 | `telemetry.source` | Anti-Recursion Guard | All projected rules short-circuit on `telemetry.source != "weaver.live_check"`. |
 
+## Brain Ledger Semantic Conventions (`semconv/model/brain_ledger.yaml`)
+
+Aligned 1-to-1 with `kernel/brain_ledger_schema.cue` (`v1.1.0-edge`), defining bounded enums and strings for `brain.namespace`, `brain.project`, `brain.thread.id`, `brain.slug`, `brain.category`, `brain.status`, `brain.target`, `observer.domain`, and `cue.contract_rev`. Weaver Jinja2 Markdown templates (`*.md.j2`) are scheduled for Phase 2 Wave 1 alongside `observerd render-md` / `cue.v1.RenderMarkdown`.
+
 ## Validation & Phase 2 Rego Projection Pipeline
 
 1. **Static Registry Validation (Phase 1 — active locally with `weaver 0.30.0`):**

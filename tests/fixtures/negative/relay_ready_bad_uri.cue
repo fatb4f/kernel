@@ -1,0 +1,15 @@
+package negative
+
+import "github.com/fatb4f/kernel/host-brain:plant"
+
+invalid_relay_bad_uri: plant.#RelayReady & {
+	schema_version:         "relay.v1"
+	old_pid:                424242
+	handoff_uri:            "file:///tmp/unsanitized_handoff.md" // MUST FAIL: only brain:// URIs allowed
+	git_head:               "58336c1fd30f7e4d571bea002f496be4c2b04c7d"
+	hop_count:              0
+	max_hops:               3
+	reason:                 "compaction_preempt"
+	requires_human_confirm: false
+	created_at:             "2026-12-29T18:50:00-05:00"
+}

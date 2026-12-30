@@ -1,0 +1,8 @@
+[Unit]
+Description=Antigravity Stateless CLI Client Slice
+Before=slices.target
+
+[Slice]
+MemoryAccounting=yes
+MemoryHigh=1536M
+MemoryMax=2G

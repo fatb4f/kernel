@@ -2,37 +2,40 @@
 schema_version: "brain.v1"
 brain: "host"
 slug: "daemon-consolidation-blueprint"
-title: "External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (observerd) Blueprint"
+title: "External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (observerd) Blueprint (v1.1.0-edge)"
 project: "kernel"
 category: "engineering"
 status: "active"
-updated_at: "2026-12-29T15:55:00-05:00"
+updated_at: "2026-12-29T19:06:00-05:00"
 target_brain: "both"
 refs:
   - uri: "brain://host/plant_contract.cue"
     rel: "implements"
-    note: "Host systemd slices, cue edge bridge, and OTLP ports"
+    note: "Host systemd slices, cue edge bridge, storage policy, and OTLP ports"
   - uri: "brain://gemini/c_7f0d2a8a072204d2"
     rel: "continues"
     note: "Kernel schematization, plugin curation, and consolidation thread"
+  - uri: "brain://kernel/c_9fa022a049ae9152/summary_20261229-1856.json"
+    rel: "implements"
+    note: "VCS boundary, Gemara vs Weaver split, kernel-brain, and canonical JSON+SemConv ledger"
 artifacts:
   - "daemon_consolidation_contract.cue"
   - "daemon_consolidation_blueprint.md"
 ---
 
-# External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (`observerd`) Blueprint
+# External Observer Kernel — Multi-Domain Registry & Single Rust Daemon (`observerd`) Blueprint (v1.1.0-edge)
 
 ## 1. Domains Matching the Kernel
 
 Every domain below is an isomorphic projection of `kernel/kernel_contract.cue` (`observerkernel.#ObserverKernel`): external emitters remain append-only and read-only, internal mutations pass fail-closed CUE/human gates, and Gemini Notebooks serve as the zero-actuation outer semantic observer.
 
-| Domain ID | Kind | Projection Path | Inner Loop Owner | Actuation Boundary | Primary Emitters |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`host-workstation-observer`** | `workstation` | `/projections/host/` *(active)* | `observerd` (Rust) | Fail-closed `cue edge` (`<= 150ms`) | `agy-server`, `agy` CLI panes, `agy-admin` OTel producers, WezTerm `osc_7501`, Neovim RPC |
-| **`android-edge-node`** | `mobile_edge` | `/projections/android-edge/` | `hachineo_leaf` (Android ARM64) | Read-only edge sync (no remote host actuation without CUE + human confirm) | `chenshi723/hachineo` (`agy` CLI + 329 Termux tools + Android 16+ Work Island) |
-| **`hospitality-ops-example`** | `business_ops` | `/projections/hospitality-ops-example/` | `observerd` (Rust) | Fail-closed `cue edge` + Daily Exception Queue | External POS/inventory/scheduling feeds (read-only), internal pricing/ops commands |
-| **`case-ledger-example`** | `case_ledger` | `/projections/case-ledger-example/` | None (human-only) | Human-only review & filing | `Private Case Files/`, manual portal OCR, timeline evidence |
-| **`personal-brain-ledger`** | `knowledge_mesh` | `/kernel/` *(active)* | `observerd` (Rust) | Append-only snapshots + CUE-vetted handoffs | `agy-brain`, `gemini-brain`, `host-brain`, rolling Drive digests |
+| Domain ID | Kind | Projection Path | Inner Loop Owner | Gemara Export | Actuation Boundary | Primary Emitters |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`host-workstation-observer`** | `workstation` | `/projections/host/` *(active)* | `observerd` (Rust) | No (CI L3 only) | Fail-closed `cue edge` (`<= 150ms`) | `agy-server`, `agy` CLI panes, `agy-admin` OTel producers, WezTerm `osc_7501`, Neovim RPC |
+| **`android-edge-node`** | `mobile_edge` | `/projections/android-edge/` | `hachineo_leaf` (Android ARM64) | No | Read-only edge sync (no remote host actuation without CUE + human confirm) | `chenshi723/hachineo` (`agy` CLI + 329 Termux tools + Android 16+ Work Island) |
+| **`hospitality-ops-example`** | `business_ops` | `/projections/hospitality-ops-example/` | `observerd` (Rust) | Yes (L5/L6) | Fail-closed `cue edge` + Daily Exception Queue | External POS/inventory/scheduling feeds (read-only), internal pricing/ops commands |
+| **`case-ledger-example`** | `case_ledger` | `/projections/case-ledger-example/` | None (human-only) | Optional (L5/L7) | Human-only review & filing (Drive-only, never Git) | `Private Case Files/`, manual portal OCR, timeline evidence |
+| **`personal-brain-ledger`** | `knowledge_mesh` | `/kernel/` *(active)* | `observerd` (Rust) | No | Canonical JSON + CUE/SemConv validation | `agy-brain`, `gemini-brain`, `kernel-brain`, `host-brain`, rolling Drive digests |
 
 ## 2. Upstream Projects Consolidated & Referenced
 
@@ -52,7 +55,9 @@ Rather than running 15–20 independent Node.js/Python sidecars, hooks, and stat
 1. **Single-Binary Memory & Latency Discipline:** Fit the entire inner observer, OTLP collector, Weaver `live-check`, context watchdog, and local store inside `app-telemetry.slice` (`64M` high / `128M` max) with `<= 150ms` fail-closed CUE verdicts and zero LLM tokens on the hot path.
 2. **Strict Privacy & Anti-Recursion:** Enforce `capture_raw_prompts: false`, redact secrets/tokens before persistence, drop `agy.synthetic.hypothesis` spans at the quarantine boundary (`syntheticLeakedToProd: 0`), and ignore `telemetry.source == "weaver.live_check"`.
 3. **One Canonical Policy Ratchet:** Every new or seeded rule starts in `mode: "shadow"`, soaks `>= 100` real samples with `0` false positives and `100%` synthetic hypothesis recall, and promotes only via `cue.v1.EvalPromotion`.
-4. **Zero-Actuation Outer Semantic Reflection:** Keep Gemini and Gemini Notebooks strictly read-only over bounded rolling Drive digests (`<= 300` sources), converting their Mind Maps, drift audits, and proposals into `gemini-brain/threads/handoff_*.md` artifacts that must still pass `agy-cue-bridge` + human confirmation before touching the host.
+4. **Zero-Actuation Outer Semantic Reflection:** Keep Gemini and Gemini Notebooks strictly read-only over bounded Jinja2-rendered rolling Drive digests (`<= 300` sources), converting their Mind Maps, drift audits, and proposals into `gemini-brain/threads/handoff_*.json` artifacts conforming to `kernel/brain_ledger_schema.cue` that must still pass `agy-cue-bridge` + human confirmation before touching the host.
+5. **Weaver Hot Path vs. Optional Gemara Rollup:** Keep Layer 4 watchdog operations strictly inside `observerd-weaver` + `agy-cue-bridge` (`gemara_hot_path: false`). Emit optional OpenSSF Gemara Layer 5/6 logs at `observerd-sync` / CI boundaries.
+6. **Dedicated `kernel-brain/threads/` -> `go-github` Pipeline:** Kernel design discussions live in `kernel-brain/threads/<thread_id>--<slug>/*.json` without mutating frozen `/kernel/` specs (`mutateKernelOnSync: false`), feeding `go-github` Discussions/Issues/RFCs 1:1.
 
 ### Subsystem Responsibilities (Single Cargo Workspace -> `observerd`)
 
@@ -60,12 +65,12 @@ Rather than running 15–20 independent Node.js/Python sidecars, hooks, and stat
 | :--- | :--- | :--- | :--- |
 | **`observerd-ingest`** | OTLP (`127.0.0.1:4318`), `agy` hook events, WezTerm `osc_7501` watcher, `agy usage --json` quota poller, HachiNeo Tailscale/NATS leaf ingress | `Ostrakon`, `Limit Notifier`, `Status Monitor`, `AGY Vitals` | `127.0.0.1:4318`, `$XDG_RUNTIME_DIR/observerd.sock` |
 | **`observerd-redact`** | Streaming secret/prompt scrubbing, quarantine drop (`agy.synthetic.hypothesis`), anti-recursion filter | `Env Shield`, `Ora` firewall | In-process pipeline |
-| **`observerd-weaver`** | Embedded Rust-native OTel Weaver V2 `live-check`, synthetic hypothesis emitter, `#ShadowPromotionGate` tracker | Standalone Weaver scripts | `cue.v1.EvalPromotion` |
+| **`observerd-weaver`** | Embedded Rust-native OTel Weaver V2 `live-check`, SemConv Jinja2 renderer, synthetic hypothesis emitter, `#ShadowPromotionGate` tracker | Standalone Weaver scripts | `cue.v1.EvalPromotion`, `cue.v1.RenderMarkdown` |
 | **`observerd-context`** | 5-way KV-cache attribution, 260k/300k TTFT & `max_turns <= 25` watchdogs, lossless tool-output compaction, SHA-256 `/handoff` | `ContextRadar`, `AGY Relay`, `Compaction Guard`, `TokenOps`, `outfold` | `observerd hook post-tool`, `observerd mcp-stdio` |
 | **`observerd-guard`** | Supervises stateless Go `agy-cue-bridge` (`cue edge`, `stdio`, `<= 150ms`); PreToolUse destructive git/fs/secret blocker + SHA-256 pre-write snapshots + Horon lesson checks | `agy-guard`, `CC Safety Net`, `Horon` guards, `ap` undo | `observerd hook pre-tool`, `cue.v1.VetTransition` |
-| **`observerd-store`** | SQLite WAL + FTS5 + CAS Markdown + Litestream backup + embedded/local NATS JetStream leaf bus | `agy-memory`, `Claude Note`, `AgentMeshMessenger` | `observerd mcp-stdio`, `nats://127.0.0.1:4222` |
+| **`observerd-store`** | SQLite WAL + FTS5 + canonical `brain.v1` JSON store + Litestream backup + embedded/local NATS JetStream leaf bus | `agy-memory`, `Claude Note`, `AgentMeshMessenger` | `observerd mcp-stdio`, `nats://127.0.0.1:4222` |
 | **`observerd-actuate`** | Fail-closed actuator execution (`app2unit`, `wezterm cli`, `nvim --remote`, `agy-server-rpc`, `fuzzel`), stateless A2UI 1.0 presenter (`127.0.0.1:4319`), sub-5ms CLI statusline | `Neuromancer`, `AGY HUD`, `gravity-hud`, `Action Launchpad` | `http://127.0.0.1:4319/a2ui`, `observerd statusline` |
-| **`observerd-sync`** | DuckDB rollup generating bounded rolling Markdown digests + `rclone` sync to `/External Observer Adaptive Feedback Controller` | `Daily Work Summary`, local NotebookLM indexers | `observerd digest`, `brain-ledger-digest.timer` |
+| **`observerd-sync`** | DuckDB rollup compiling canonical JSON into Weaver Jinja2 `.md` digests, one-way Git->Drive mirrors, optional Gemara L5/L6 exports, and `kernel-brain` -> `go-github` feeds | `Daily Work Summary`, local NotebookLM indexers | `observerd digest`, `observerd render-md`, `brain-ledger-digest.timer` |
 
 ## 4. Consolidation Pattern: One Rust Binary + One Stateless Go Sidecar
 

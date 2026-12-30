@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch External Observer Kernel main ref for one-way Drive mirror
+Documentation=https://github.com/fatb4f/kernel
+
+[Path]
+PathChanged=%h/src/kernel/.git/refs/heads/main
+PathChanged=%h/src/kernel/.git/packed-refs
+TriggerLimitIntervalSec=30s
+TriggerLimitBurst=2
+Unit=kernel-git-sync.service
+
+[Install]
+WantedBy=default.target

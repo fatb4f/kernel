@@ -1,0 +1,14 @@
+[Unit]
+Description=Watch stateless agy client relay outbox for atomic relay.ready sentinels
+Documentation=https://github.com/fatb4f/kernel
+
+[Path]
+DirectoryNotEmpty=%t/agy-relay/outbox
+MakeDirectory=yes
+DirectoryMode=0700
+TriggerLimitIntervalSec=30s
+TriggerLimitBurst=3
+Unit=agy-relay-dispatch.service
+
+[Install]
+WantedBy=default.target

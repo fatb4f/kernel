@@ -1,0 +1,8 @@
+[Unit]
+Description=Antigravity Shared CLI Server Slice
+Before=slices.target
+
+[Slice]
+MemoryAccounting=yes
+MemoryHigh=4G
+MemoryMax=6G

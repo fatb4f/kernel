@@ -24,8 +24,32 @@ vet:
 lint-scripts:
     shellcheck scripts/*.sh
 
+# Run offline deterministic smoke tests for the stateless agy client relay
+relay-smoke:
+    bash scripts/relay_smoke.sh
+
 # Full offline CI parity gate
-ci: vet lint-scripts
+ci: vet lint-scripts relay-smoke
+
+# Verify portable systemd --user unit syntax (local Linux host)
+verify-systemd:
+    systemd-analyze --user verify ops/systemd/*.slice ops/systemd/*.service ops/systemd/*.path
+
+# Install/link portable systemd --user units into ~/.config/systemd/user/
+install-systemd:
+    bash scripts/install_systemd.sh
+
+# Install/link and enable kernel-git-sync.path + agy-relay.path
+enable-systemd:
+    bash scripts/install_systemd.sh --enable
+
+# Show stateless relay queue, approval backlog, and systemd unit status
+relay-status:
+    bash scripts/agy_relay.sh status
+
+# Approve a pending human-confirmation relay sentinel by job_id
+relay-approve job_id:
+    bash scripts/agy_relay.sh approve "{{job_id}}"
 
 # Preview one-way Git -> Drive rclone mirror without modifying Drive
 sync-drive-dry:

@@ -1,0 +1,11 @@
+{
+  "kernel-drive-handoff-intake": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "../scripts/agy_session_start_intake.sh",
+        "timeout": 15
+      }
+    ]
+  }
+}

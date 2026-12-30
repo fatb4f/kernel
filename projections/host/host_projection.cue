@@ -1,5 +1,5 @@
 // External Observer Adaptive Feedback Controller — Host Workstation Projection
-// Instantiates observerkernel.#ObserverKernel for the local Linux/systemd + AGY host plant.
+// Instantiates observerkernel.#ObserverKernel (v1.1.0-edge) for the local Linux/systemd + AGY host plant.
 // Toolchain target: cue edge (cuelang.org/go@master)
 // References:
 //   - host-brain/plant_contract.cue
@@ -118,6 +118,7 @@ host_projection: observerkernel.#ObserverKernel & {
 			"$XDG_CONFIG_HOME/telemetryd/registry/agy",
 			"$XDG_CONFIG_HOME/telemetryd/registry/host",
 			"$XDG_CONFIG_HOME/telemetryd/registry/a2ui",
+			"$XDG_CONFIG_HOME/telemetryd/registry/brain",
 		]
 		rules: [
 			{
@@ -261,6 +262,12 @@ host_projection: observerkernel.#ObserverKernel & {
 				confirm: false
 			},
 			{
+				name:    "cue.v1.RenderMarkdown"
+				kind:    "observe_readonly"
+				target:  "observerd-weaver"
+				confirm: false
+			},
+			{
 				name:    "cue.v1.VetTransition"
 				kind:    "control_gated"
 				target:  "agy-cue-bridge"
@@ -303,13 +310,16 @@ host_projection: observerkernel.#ObserverKernel & {
 		rollingDigests: [
 			"/External Observer Adaptive Feedback Controller/kernel/kernel_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/kernel_blueprint.md",
+			"/External Observer Adaptive Feedback Controller/kernel/brain_ledger_schema.cue",
 			"/External Observer Adaptive Feedback Controller/projections/host/host_projection.cue",
 			"/External Observer Adaptive Feedback Controller/projections/host/host_projection_blueprint.md",
 			"/External Observer Adaptive Feedback Controller/host-brain/plant_contract.cue",
+			"/External Observer Adaptive Feedback Controller/host-brain/relay_contract.cue",
 			"/External Observer Adaptive Feedback Controller/host-brain/workstation_blueprint.md",
 			"/External Observer Adaptive Feedback Controller/references/awesome-antigravity-plugins-summary.md",
 			"/External Observer Adaptive Feedback Controller/references/gemini-notebooks-labs-customize-summary.md",
 			"/External Observer Adaptive Feedback Controller/agy-brain/threads/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/kernel-brain/threads/rolling_digest_latest.md",
 			"/External Observer Adaptive Feedback Controller/host-brain/telemetry_digest_latest.md",
 		]
 		outputs: [
@@ -319,18 +329,68 @@ host_projection: observerkernel.#ObserverKernel & {
 			"handoff_proposal",
 		]
 	}
+
+	// 9. VCS Boundary, Canonical JSON Ledger & Gemara Policy
+	vcsBoundary: {
+		sourceOfTruth: "git_github"
+		syncDirection: "one_way_git_to_drive"
+		gitTracked: [
+			"kernel/",
+			"projections/host/",
+			"projections/gemini/",
+			"host-brain/plant_contract.cue",
+			"host-brain/relay_contract.cue",
+			"host-brain/workstation_blueprint.md",
+			"observerd/",
+			"agy-cue-bridge/",
+			"semconv/",
+			"skills/",
+		]
+		privateOnly: [
+			"projections/hospitality-ops-example/",
+			"projections/case-ledger-example/",
+		]
+		driveOnly: [
+			"agy-brain/",
+			"gemini-brain/",
+			"kernel-brain/",
+			"references/",
+			"host-brain/telemetry_digest_latest.md",
+		]
+		neverInGit:      ["Private Case Files/"]
+		codeWorkspaceFs: "local_posix"
+		brainAccessMode: "systemd_path_rclone_copy"
+	}
+
+	ledgerFormat: {
+		canonicalMime:       "application/json"
+		canonicalExtension:  ".json"
+		schemaSource:        "otel_semconv_weaver_cue_hybrid"
+		markdownRendering:   "on_demand_weaver_jinja2_cue"
+		notebookDigestExt:   ".md"
+		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+		githubPipeline:      "go_github_conversation_centric"
+		mutateKernelOnSync:  false
+	}
+
+	gemaraProjection: {
+		enabled:        false // Personal host inner loop uses Weaver + CUE natively; CI validates Layer 3 policy
+		hotPathAllowed: false
+	}
 }
 
 // Host Runtime Binding Metadata (non-kernel systemd & actuator topology)
 host_runtime_bindings: {
 	systemd_slices: {
 		"app-agy-server.slice": {
-			service: "agy-server.service"
-			bind:    "127.0.0.1:4400"
-			otlp:    "127.0.0.1:4318"
+			service:  "agy-server.service"
+			mem_high: "4G"
+			mem_max:  "6G"
+			bind:     "127.0.0.1:4400"
+			otlp:     "127.0.0.1:4318"
 		}
 		"app-agy-cli.slice": {
-			scope:    "agy --connect http://127.0.0.1:4400"
+			scope:    "agy --server"
 			mem_max:  "2G"
 			osc_7501: true
 		}

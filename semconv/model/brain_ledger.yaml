@@ -1,0 +1,143 @@
+# semconv/model/brain_ledger.yaml
+# Weaver V2 (definition/2) semantic conventions for canonical brain.v1 JSON ledger
+# entries and cross-brain handoffs aligned with kernel/brain_ledger_schema.cue.
+file_format: definition/2
+
+attributes:
+  - key: brain.namespace
+    type:
+      members:
+        - id: gemini
+          value: gemini
+          brief: Cloud Gemini outer-observer brain ledger namespace.
+          stability: development
+        - id: agy
+          value: agy
+          brief: Local Antigravity coding/execution agent brain ledger namespace.
+          stability: development
+        - id: host
+          value: host
+          brief: Local Linux workstation plant specification and telemetry namespace.
+          stability: development
+        - id: kernel
+          value: kernel
+          brief: Dedicated kernel discussion namespace feeding the go-github pipeline.
+          stability: development
+    brief: Canonical brain ledger namespace matching observerkernel.#BrainNamespace.
+    stability: development
+    examples: ["kernel", "gemini", "agy", "host"]
+
+  - key: brain.project
+    type: string
+    brief: Lowercase kebab-case project slug matching #BrainLedgerEntry.project.
+    stability: development
+    examples: ["kernel", "agy-admin-golang"]
+
+  - key: brain.thread.id
+    type: string
+    brief: Stable thread identifier (e.g. c_<hex>) matching #BrainLedgerEntry.thread_id.
+    stability: development
+    examples: ["c_example0001"]
+
+  - key: brain.slug
+    type: string
+    brief: Lowercase kebab-case thread slug matching #BrainLedgerEntry.slug.
+    stability: development
+    examples: ["kernel-vcs-gemara-weaver-ledger"]
+
+  - key: brain.category
+    type:
+      members:
+        - id: engineering
+          value: engineering
+          brief: Systems, software, and architecture engineering threads.
+          stability: development
+        - id: business
+          value: business
+          brief: Business operations threads.
+          stability: development
+        - id: health
+          value: health
+          brief: Health and wellness threads.
+          stability: development
+        - id: personal
+          value: personal
+          brief: Personal workflow threads.
+          stability: development
+        - id: research
+          value: research
+          brief: Literature, ecosystem, and exploratory research threads.
+          stability: development
+        - id: unrelated
+          value: unrelated
+          brief: Uncategorized or miscellaneous threads.
+          stability: development
+    brief: Canonical ledger category matching observerkernel.#BrainCategory.
+    stability: development
+    examples: ["engineering", "research"]
+
+  - key: brain.status
+    type:
+      members:
+        - id: active
+          value: active
+          brief: Thread is actively in progress.
+          stability: development
+        - id: handoff
+          value: handoff
+          brief: Thread emitted an actionable cross-brain handoff artifact.
+          stability: development
+        - id: blocked
+          value: blocked
+          brief: Thread is blocked pending human confirmation or external dependency.
+          stability: development
+        - id: done
+          value: done
+          brief: Thread completed and verified.
+          stability: development
+        - id: archived
+          value: archived
+          brief: Thread archived for historical reference.
+          stability: development
+    brief: Canonical ledger status matching observerkernel.#BrainStatus.
+    stability: development
+    examples: ["active", "handoff", "done"]
+
+  - key: brain.target
+    type:
+      members:
+        - id: none
+          value: none
+          brief: No cross-brain follow-up target.
+          stability: development
+        - id: agy
+          value: agy
+          brief: Directed at local Antigravity agent execution.
+          stability: development
+        - id: gemini
+          value: gemini
+          brief: Directed at cloud Gemini outer semantic observer.
+          stability: development
+        - id: kernel
+          value: kernel
+          brief: Directed at kernel-brain architectural review / go-github pipeline.
+          stability: development
+        - id: both
+          value: both
+          brief: Relevant to both local agy and cloud Gemini surfaces.
+          stability: development
+    brief: Cross-brain routing target matching observerkernel.#BrainTarget.
+    stability: development
+    examples: ["agy", "gemini", "kernel", "both"]
+
+  - key: observer.domain
+    type: string
+    brief: Canonical #DomainRegistry domain identifier correlated with the ledger entry or span.
+    stability: development
+    examples: ["host-workstation-observer", "personal-brain-ledger", "gemini-customize-labs-observer"]
+
+  - key: cue.contract_rev
+    type: string
+    brief: Semantic version tag of the active CUE contract pack governing the event or snapshot.
+    stability: development
+    examples: ["1.1.0-edge"]

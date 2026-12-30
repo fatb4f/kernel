@@ -1,9 +1,11 @@
 // External Observer Adaptive Feedback Controller — Domain-Agnostic Kernel Contract
 // Toolchain target: cue edge (cuelang.org/go@master)
-// Version: 1.0.0-edge
+// Version: 1.1.0-edge
 package observerkernel
 
 #SignalKind: "traces" | "metrics" | "logs" | "profiles"
+
+#BrainNamespace: "gemini" | "agy" | "host" | "kernel"
 
 #DefaultRedactedKeys: [
 	"gen_ai.prompt",
@@ -167,17 +169,54 @@ package observerkernel
 	outputs:          [...("mind_map" | "drift_review" | "candidate_hypothesis" | "handoff_proposal" | string)]
 }
 
-// 6. Top-Level Kernel Contract
+// 6. VCS Boundary, Machine-Readable Ledger & Optional OpenSSF Gemara Projection
+#VcsBoundary: {
+	sourceOfTruth:   "git_github"
+	syncDirection:   "one_way_git_to_drive"
+	gitTracked:      [...string]
+	privateOnly:     [...string]
+	driveOnly:       [...string]
+	neverInGit:      [...string]
+	codeWorkspaceFs: "local_posix" // Never mount live code/git working dir on rclone FUSE
+	brainAccessMode: *"systemd_path_rclone_copy" | "rclone_mount_off_hot_path" | "systemd_timer_rclone_copy"
+}
+
+#LedgerFormatSpec: {
+	canonicalMime:       "application/json"
+	canonicalExtension:  ".json"
+	schemaSource:        "otel_semconv_weaver_cue_hybrid"
+	markdownRendering:   "on_demand_weaver_jinja2_cue"
+	notebookDigestExt:   ".md"
+	kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+	githubPipeline:      "go_github_conversation_centric"
+	mutateKernelOnSync:  false
+}
+
+#GemaraProjection: {
+	enabled:             bool
+	hotPathAllowed:      false     // Watchdog ops remain Layer 4 inside observerd + Weaver V2
+	schemaModule:        *"github.com/gemaraproj/gemara" | string
+	exportBoundary:      "observerd_sync_or_ci"
+	controlCatalogLayer: "layer_2_3"
+	evaluationLogLayer:  "layer_5" // #ShadowPromotionGate & Daily Exception Queue rollups
+	enforcementLogLayer: "layer_6" // observerd-guard blocks & VetTransition denies
+	auditLogLayer:       "layer_7" // Outer Semantic Observer drift reviews
+}
+
+// 7. Top-Level Kernel Contract
 #ObserverKernel: {
-	schemaVersion: "1.0.0-edge"
-	kernelName:    "External Observer Adaptive Feedback Controller"
-	domainName:    string
-	emitters:      [...#Emitter]
-	telemetry:     #TelemetryPlane
-	eventBus:      #EventBus
-	store:         #MaterializedStore
-	enforcement:   #EnforcementSplit
-	innerLoop:     #InnerWatchdogLoop
-	supervisory:   #SupervisoryA2UILoop
-	outerObserver: #OuterNotebookObserver
+	schemaVersion:    "1.1.0-edge"
+	kernelName:       "External Observer Adaptive Feedback Controller"
+	domainName:       string
+	emitters:         [...#Emitter]
+	telemetry:        #TelemetryPlane
+	eventBus:         #EventBus
+	store:            #MaterializedStore
+	enforcement:      #EnforcementSplit
+	innerLoop:        #InnerWatchdogLoop
+	supervisory:      #SupervisoryA2UILoop
+	outerObserver:    #OuterNotebookObserver
+	vcsBoundary:      #VcsBoundary
+	ledgerFormat:     #LedgerFormatSpec
+	gemaraProjection: #GemaraProjection
 }

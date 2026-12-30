@@ -4,6 +4,7 @@
 + /cue.mod/module.cue
 + /kernel/kernel_contract.cue
 + /kernel/kernel_blueprint.md
++ /kernel/brain_ledger_schema.cue
 + /kernel/daemon_consolidation_contract.cue
 + /kernel/daemon_consolidation_blueprint.md
 + /projections/host/host_projection.cue
@@ -11,6 +12,7 @@
 + /projections/gemini/gemini_projection.cue
 + /projections/gemini/gemini_projection_blueprint.md
 + /host-brain/plant_contract.cue
++ /host-brain/relay_contract.cue
 + /host-brain/workstation_blueprint.md
 + /CONTRACTS.sha256
 - *
