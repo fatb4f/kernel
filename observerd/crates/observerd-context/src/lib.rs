@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use chrono::Utc;
+use observerd_redact::now_rfc3339;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -305,7 +305,7 @@ pub fn build_handoff_metadata(req: &HandoffRequest) -> Result<HandoffMetadata, C
         reason: req.reason.clone(),
         target_mode: req.target_mode.clone(),
         requires_human_confirm,
-        created_at: Utc::now().to_rfc3339(),
+        created_at: now_rfc3339(),
     })
 }
 

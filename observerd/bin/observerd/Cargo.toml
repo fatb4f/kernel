@@ -13,7 +13,6 @@ name = "observerd"
 path = "src/main.rs"
 
 [dependencies]
-chrono.workspace = true
 clap.workspace = true
 observerd-actuate.workspace = true
 observerd-context.workspace = true

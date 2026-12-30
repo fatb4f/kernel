@@ -123,7 +123,7 @@ jobs:
             --lockfile=agy-cue-bridge/go.mod
             --lockfile=observerd/Cargo.lock
             --format=sarif
-            --output=osv-results.sarif
+            --output-file=osv-results.sarif
 
       - name: Upload OSV-Scanner SARIF
         if: always() && hashFiles('osv-results.sarif') != ''

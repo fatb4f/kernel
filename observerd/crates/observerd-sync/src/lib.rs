@@ -6,8 +6,8 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use chrono::Utc;
 use observerd_redact::Redactor;
+use observerd_redact::now_rfc3339;
 use observerd_store::{Store, StoreError};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -69,7 +69,7 @@ pub fn generate_rolling_digest(
     let soaks = store.list_shadow_soak()?;
     let lessons = store.recent_lessons(config.max_lessons)?;
     let synthetic_leaks = store.count_synthetic_leaks()?;
-    let generated_at = Utc::now().to_rfc3339();
+    let generated_at = now_rfc3339();
 
     let mut md = String::new();
     md.push_str("# Observerd Rolling Telemetry Digest\n\n");
@@ -324,7 +324,7 @@ mod tests {
                 hypotheses_run: 1,
                 hypotheses_matched: 1,
                 synthetic_leaked_to_prod: 0,
-                updated_at: Utc::now().to_rfc3339(),
+                updated_at: now_rfc3339(),
             })
             .unwrap();
 

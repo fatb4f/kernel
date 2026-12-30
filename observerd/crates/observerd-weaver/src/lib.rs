@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use chrono::Utc;
+use observerd_redact::now_rfc3339;
 use observerd_redact::{
     ANTI_RECURSION_SOURCE, DEFAULT_GEMARA_POLICY_ID, DEFAULT_REDACTED_KEYS,
     GEMARA_ASSESSMENT_REQ_ATTR, GEMARA_CONTROL_ID_ATTR, GEMARA_ENFORCEMENT_ACTION_ATTR,
@@ -615,7 +615,7 @@ impl WeaverEngine {
                     gemara_assessment_req_id: req_id,
                     gemara_evaluation_result: "failed".to_string(),
                     gemara_enforcement_action: enforcement_action.to_string(),
-                    timestamp: Utc::now().to_rfc3339(),
+                    timestamp: now_rfc3339(),
                 });
             }
         }

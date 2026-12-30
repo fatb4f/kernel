@@ -9,7 +9,6 @@ description = "Loopback OTLP HTTP/JSON (:4318) receiver, 0600 UDS NDJSON control
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 observerd-redact.workspace = true
 serde.workspace = true
 serde_json.workspace = true

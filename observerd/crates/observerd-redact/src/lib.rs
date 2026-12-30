@@ -9,8 +9,8 @@
 //! - `telemetry.source == "weaver.live_check"` identified for anti-recursion short-circuiting
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -48,6 +48,56 @@ pub const GEMARA_ENFORCEMENT_ACTION_ATTR: &str = "gemara.enforcement.action";
 /// Default Gemara policy ID for the kernel baseline.
 pub const DEFAULT_GEMARA_POLICY_ID: &str = "kernel-osps-baseline-policy";
 
+/// Return the current UTC timestamp formatted per RFC 3339 (`YYYY-MM-DDTHH:MM:SS.nnnnnnnnnZ`)
+/// using only `std::time::SystemTime` (zero external time crate dependencies).
+#[must_use]
+pub fn now_rfc3339() -> String {
+    let dur = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let secs = i64::try_from(dur.as_secs()).unwrap_or(0);
+    unix_timestamp_to_rfc3339(secs, dur.subsec_nanos())
+}
+
+/// Return current Unix epoch milliseconds using `std::time::SystemTime`.
+#[must_use]
+pub fn now_unix_millis() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis()
+}
+
+/// Format a UTC Unix timestamp `(secs, subsec_nanos)` into RFC 3339 (`Z` offset).
+#[must_use]
+pub fn unix_timestamp_to_rfc3339(secs: i64, subsec_nanos: u32) -> String {
+    let days = secs.div_euclid(86_400);
+    let secs_of_day = secs.rem_euclid(86_400);
+    let hour = secs_of_day / 3_600;
+    let minute = (secs_of_day % 3_600) / 60;
+    let second = secs_of_day % 60;
+
+    // Howard Hinnant's civil_from_days algorithm (exact Gregorian calendar conversion).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097) as u64;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(month <= 2);
+
+    if subsec_nanos == 0 {
+        format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+    } else {
+        format!(
+            "{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{subsec_nanos:09}Z"
+        )
+    }
+}
+
 /// Errors produced by `observerd-redact`.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum RedactError {
@@ -81,7 +131,7 @@ impl TelemetryEvent {
         let name = name.into();
         let source = source.into();
         let trace_id = trace_id.into();
-        let timestamp = Utc::now().to_rfc3339();
+        let timestamp = now_rfc3339();
         let mut attributes = BTreeMap::new();
         attributes.insert(
             TELEMETRY_SOURCE_ATTR.to_string(),
@@ -583,5 +633,17 @@ mod tests {
         assert!(!scrubbed.contains("ghp_abc123def"));
         assert!(scrubbed.contains("header: ok"));
         assert!(scrubbed.contains(REDACTED_PLACEHOLDER));
+    }
+
+    #[test]
+    fn formats_utc_rfc3339_timestamps_accurately() {
+        assert_eq!(unix_timestamp_to_rfc3339(0, 0), "1970-01-01T00:00:00Z");
+        assert_eq!(
+            unix_timestamp_to_rfc3339(1_709_164_800, 123_000_000),
+            "2024-02-29T00:00:00.123000000Z"
+        );
+        let now = now_rfc3339();
+        assert!(now.ends_with('Z'));
+        assert!(now.contains('T'));
     }
 }

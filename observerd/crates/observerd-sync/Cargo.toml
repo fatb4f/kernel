@@ -9,7 +9,6 @@ description = "Bounded rolling Markdown digest generator and dry-run safe rate-l
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 observerd-redact.workspace = true
 observerd-store.workspace = true
 serde.workspace = true

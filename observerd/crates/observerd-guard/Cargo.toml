@@ -9,7 +9,6 @@ description = "Fail-closed agy-cue-bridge NDJSON JSON-RPC 2.0 supervisor (<=150m
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 hex.workspace = true
 observerd-redact.workspace = true
 serde.workspace = true

@@ -9,7 +9,6 @@ description = "OTel Weaver V2 semconv awareness, anti-recursive live-check evalu
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 observerd-redact.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -9,7 +9,6 @@ description = "Turn-count watchdog, 5-way KV-cache cold-break attribution, TTFT 
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 hex.workspace = true
 observerd-redact.workspace = true
 serde.workspace = true

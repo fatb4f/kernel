@@ -9,7 +9,6 @@ description = "SQLite WAL + FTS5 local ledger enforcing idempotency, trace corre
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 observerd-redact.workspace = true
 rusqlite.workspace = true
 serde.workspace = true

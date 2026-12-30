@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use observerd_redact::{TELEMETRY_SOURCE_ATTR, TelemetryEvent, compute_idempotency_key};
+use observerd_redact::{now_rfc3339, unix_timestamp_to_rfc3339};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use thiserror::Error;
@@ -391,7 +391,7 @@ pub fn parse_otlp_json_payload(body: &[u8]) -> Result<Vec<TelemetryEvent>, Inges
                                 .and_then(Value::as_str)
                                 .unwrap_or("otlp.metric")
                                 .to_string();
-                            let ts = Utc::now().to_rfc3339();
+                            let ts = now_rfc3339();
                             let trace_id =
                                 compute_idempotency_key(&name, None, &name, &default_source, &ts);
                             let mut attrs = res_attrs.clone();
@@ -536,13 +536,11 @@ fn unix_nano_to_rfc3339(val: Option<&Value>) -> String {
         _ => None,
     };
     if let Some(ns) = nanos {
-        let secs = ns / 1_000_000_000;
+        let secs = ns.div_euclid(1_000_000_000);
         let sub_ns = u32::try_from(ns.rem_euclid(1_000_000_000)).unwrap_or(0);
-        if let Some(dt) = DateTime::<Utc>::from_timestamp(secs, sub_ns) {
-            return dt.to_rfc3339();
-        }
+        return unix_timestamp_to_rfc3339(secs, sub_ns);
     }
-    Utc::now().to_rfc3339()
+    now_rfc3339()
 }
 
 fn extract_otlp_attributes(arr: Option<&Vec<Value>>) -> BTreeMap<String, Value> {

@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use chrono::Utc;
 use observerd_actuate::{A2uiServer, StatusSnapshot, format_statusline};
 use observerd_context::{
     ColdBreakCause, ContextTracker, HandoffRequest, TurnWatchdogStatus, build_handoff_metadata,
@@ -20,6 +19,7 @@ use observerd_ingest::{
     read_wezterm_attention,
 };
 use observerd_redact::{Redactor, ScrubOutcome, TelemetryEvent};
+use observerd_redact::{now_rfc3339, now_unix_millis};
 use observerd_store::{ShadowSoakRecord, Store};
 use observerd_sync::{DigestConfig, generate_rolling_digest, write_rolling_digest};
 use observerd_weaver::{
@@ -176,7 +176,7 @@ impl ObserverdCore {
 
             // Sync updated soak counters into SQLite `shadow_soak` metadata table
             // (never stores raw synthetic event payloads).
-            let now = Utc::now().to_rfc3339();
+            let now = now_rfc3339();
             let soak_records: Vec<ShadowSoakRecord> = state
                 .weaver
                 .all_soak_counters()
@@ -539,7 +539,7 @@ impl ObserverdCore {
                 let ev = TelemetryEvent::new(
                     "agy.hook.stop",
                     "agy.cli",
-                    format!("stop-{session_id}-{}", Utc::now().timestamp_millis()),
+                    format!("stop-{session_id}-{}", now_unix_millis()),
                 )
                 .with_attr("agy.session.id", json!(session_id));
                 let _ = self.ingest_event(ev);

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use chrono::Utc;
+use observerd_redact::now_rfc3339;
 use observerd_redact::{QUARANTINE_DROP_ATTR, TelemetryEvent};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -221,7 +221,7 @@ impl Store {
         }
 
         let attrs_json = serde_json::to_string(&event.attributes)?;
-        let created_at = Utc::now().to_rfc3339();
+        let created_at = now_rfc3339();
         let rows = self.conn.execute(
             r#"
             INSERT OR IGNORE INTO events (
@@ -571,7 +571,7 @@ mod tests {
                 hypotheses_run: 2,
                 hypotheses_matched: 2,
                 synthetic_leaked_to_prod: 0,
-                updated_at: Utc::now().to_rfc3339(),
+                updated_at: now_rfc3339(),
             })
             .unwrap();
         let soak = store
@@ -587,7 +587,7 @@ mod tests {
             rule_id: "host.worker.max_turns".to_string(),
             summary: "Rotated worker before compaction cliff".to_string(),
             metadata: json!({"turns": 24}),
-            created_at: Utc::now().to_rfc3339(),
+            created_at: now_rfc3339(),
         };
         assert_eq!(
             store.insert_lesson(&lesson).unwrap(),

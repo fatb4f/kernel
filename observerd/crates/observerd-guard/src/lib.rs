@@ -11,8 +11,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use chrono::Utc;
 use observerd_redact::DEFAULT_GEMARA_POLICY_ID;
+use observerd_redact::now_rfc3339;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -159,7 +159,7 @@ impl VetTransitionResult {
     pub fn fail_closed_deny(control_id: Option<&str>, reason: impl Into<String>) -> Self {
         let reason = reason.into();
         let control = control_id.unwrap_or("OSPS-AC-03").to_string();
-        let timestamp = Utc::now().to_rfc3339();
+        let timestamp = now_rfc3339();
         Self {
             verdict: Verdict::Deny,
             contract_digest: "fail-closed".to_string(),
@@ -236,7 +236,7 @@ impl EvalPromotionResult {
         let reason = reason.into();
         let control = control_id.unwrap_or("OSPS-QA-06").to_string();
         let req_id = format!("{control}.01");
-        let timestamp = Utc::now().to_rfc3339();
+        let timestamp = now_rfc3339();
         Self {
             eligible: false,
             contract_digest: "fail-closed".to_string(),
