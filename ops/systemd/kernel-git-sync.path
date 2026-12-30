@@ -3,7 +3,9 @@ Description=Watch External Observer Kernel main ref for one-way Drive mirror
 Documentation=https://github.com/fatb4f/kernel
 
 [Path]
-PathChanged=%h/src/kernel/.git/refs/heads/main
+# Watch parent dir for Git atomic lockfile rename (main.lock -> main), plus reflog append & packed-refs.
+PathChanged=%h/src/kernel/.git/refs/heads
+PathChanged=%h/src/kernel/.git/logs/refs/heads/main
 PathChanged=%h/src/kernel/.git/packed-refs
 TriggerLimitIntervalSec=30s
 TriggerLimitBurst=2
