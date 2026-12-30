@@ -1,6 +1,6 @@
 package negative
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 invalid_synthetic_leak: observerkernel.#ShadowPromotionGate & {
 	ruleId:                "host.context.compaction_drift"

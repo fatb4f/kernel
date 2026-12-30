@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "==> [1/6] Checking CUE formatting"
-mapfile -t cue_files < <(find kernel projections host-brain tests/fixtures -name '*.cue' | sort)
+mapfile -t cue_files < <(find kernel tests/fixtures -name '*.cue' | sort)
 if [ "${#cue_files[@]}" -eq 0 ]; then
 	echo "ERROR: no .cue files found" >&2
 	exit 1
@@ -13,7 +13,7 @@ fi
 cue fmt --check "${cue_files[@]}"
 
 echo "==> [2/6] Vetting unified CUE module & positive cross-contract fixtures (cue edge)"
-cue vet -c ./kernel ./projections/host ./projections/gemini ./host-brain ./tests/fixtures/positive
+cue vet -c ./kernel/contracts ./kernel/projections/host ./kernel/projections/gemini ./tests/fixtures/positive
 
 echo "==> [3/6] Vetting Gemara Layer 3 policy (policy/kernel-policy.yaml)"
 cue vet -c -d '#Policy' github.com/gemaraproj/gemara@v1 policy/kernel-policy.yaml

@@ -10,18 +10,19 @@ import sys
 
 CANONICAL_FILES = [
     "cue.mod/module.cue",
-    "host-brain/plant_contract.cue",
-    "host-brain/relay_contract.cue",
-    "host-brain/workstation_blueprint.md",
-    "kernel/brain_ledger_schema.cue",
-    "kernel/daemon_consolidation_blueprint.md",
-    "kernel/daemon_consolidation_contract.cue",
-    "kernel/kernel_blueprint.md",
-    "kernel/kernel_contract.cue",
-    "projections/gemini/gemini_projection.cue",
-    "projections/gemini/gemini_projection_blueprint.md",
-    "projections/host/host_projection.cue",
-    "projections/host/host_projection_blueprint.md",
+    "kernel/contracts/brain_ledger_schema.cue",
+    "kernel/contracts/daemon_consolidation_contract.cue",
+    "kernel/contracts/kernel_contract.cue",
+    "kernel/contracts/relay_contract.cue",
+    "kernel/projections/gemini/gemini_projection.cue",
+    "kernel/projections/gemini/gemini_projection_blueprint.md",
+    "kernel/projections/host/host_projection.cue",
+    "kernel/projections/host/host_projection_blueprint.md",
+    "kernel/projections/host/plant_contract.cue",
+    "kernel/projections/host/workstation_blueprint.md",
+    "kernel/specs/bridge-protocol.md",
+    "kernel/specs/daemon_consolidation_blueprint.md",
+    "kernel/specs/kernel_blueprint.md",
 ]
 
 MANIFEST_PATH = pathlib.Path("CONTRACTS.sha256")

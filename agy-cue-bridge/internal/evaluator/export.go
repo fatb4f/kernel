@@ -164,28 +164,28 @@ type schemaExportEnvelope struct {
 }
 
 func (e *Evaluator) buildPlantExportValueLocked() (cue.Value, error) {
-	defs, err := renderDefinitions(e.hostBrainVal, plantContractDefs)
+	defs, err := renderDefinitions(e.hostProjVal, plantContractDefs)
 	if err != nil {
 		return cue.Value{}, err
 	}
 
 	defaults := map[string]any{}
-	if v := e.hostBrainVal.LookupPath(cue.ParsePath("#StoragePolicy")); v.Exists() {
+	if v := e.hostProjVal.LookupPath(cue.ParsePath("#StoragePolicy")); v.Exists() {
 		if decoded, err := decodeConcreteCUE(v); err == nil {
 			defaults["storage_policy"] = decoded
 		}
 	}
-	if v := e.hostBrainVal.LookupPath(cue.ParsePath("#Actuators")); v.Exists() {
+	if v := e.hostProjVal.LookupPath(cue.ParsePath("#Actuators")); v.Exists() {
 		if decoded, err := decodeConcreteCUE(v); err == nil {
 			defaults["actuators"] = decoded
 		}
 	}
-	if v := e.hostBrainVal.LookupPath(cue.ParsePath("#Plant.wezterm")); v.Exists() {
+	if v := e.hostProjVal.LookupPath(cue.ParsePath("#Plant.wezterm")); v.Exists() {
 		if decoded, err := decodeConcreteCUE(v); err == nil {
 			defaults["wezterm"] = decoded
 		}
 	}
-	if v := e.hostBrainVal.LookupPath(cue.ParsePath("#Plant.services.agy_server")); v.Exists() {
+	if v := e.hostProjVal.LookupPath(cue.ParsePath("#Plant.services.agy_server")); v.Exists() {
 		if decoded, err := decodeConcreteCUE(v); err == nil {
 			defaults["agy_server"] = decoded
 		}
@@ -193,7 +193,7 @@ func (e *Evaluator) buildPlantExportValueLocked() (cue.Value, error) {
 
 	env := schemaExportEnvelope{
 		Target:         TargetPlant,
-		Package:        "plant",
+		Package:        "host",
 		ContractDigest: e.contractDigest,
 		Defaults:       defaults,
 		Definitions:    defs,
@@ -206,13 +206,13 @@ func (e *Evaluator) buildPlantExportValueLocked() (cue.Value, error) {
 }
 
 func (e *Evaluator) buildRelayExportValueLocked() (cue.Value, error) {
-	defs, err := renderDefinitions(e.hostBrainVal, relayContractDefs)
+	defs, err := renderDefinitions(e.kernelVal, relayContractDefs)
 	if err != nil {
 		return cue.Value{}, err
 	}
 	env := schemaExportEnvelope{
 		Target:         TargetRelayContract,
-		Package:        "plant",
+		Package:        "observerkernel",
 		ContractDigest: e.contractDigest,
 		Definitions:    defs,
 	}

@@ -19,7 +19,7 @@ const (
 )
 
 // EvaluationLogEnvelope wraps a real go-gemara Layer 5 EvaluationLog in the
-// wire format defined by docs/references/bridge-protocol.md.
+// wire format defined by kernel/specs/bridge-protocol.md.
 type EvaluationLogEnvelope struct {
 	PolicyID                string                `json:"policy_id"`
 	ControlID               string                `json:"control_id"`
@@ -30,7 +30,7 @@ type EvaluationLogEnvelope struct {
 }
 
 // EnforcementLogEnvelope wraps a real go-gemara Layer 6 EnforcementLog in the
-// wire format defined by docs/references/bridge-protocol.md.
+// wire format defined by kernel/specs/bridge-protocol.md.
 type EnforcementLogEnvelope struct {
 	PolicyID  string                 `json:"policy_id"`
 	ControlID string                 `json:"control_id"`

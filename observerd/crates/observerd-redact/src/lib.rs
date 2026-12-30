@@ -2,7 +2,7 @@
 //! and anti-recursion telemetry filter for `observerd`.
 //!
 //! Enforces invariants from `kernel/kernel_contract.cue`,
-//! `host-brain/plant_contract.cue`, and `semconv/model/gemara_kernel.yaml`:
+//! `kernel/projections/host/plant_contract.cue`, and `semconv/model/gemara_kernel.yaml`:
 //! - `capture_raw_prompts: false`
 //! - `#DefaultRedactedKeys` scrubbed prior to persistence or export
 //! - `agy.synthetic.hypothesis == true` hard-dropped at the quarantine boundary

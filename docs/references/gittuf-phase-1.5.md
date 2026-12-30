@@ -1,4 +1,4 @@
-# Phase 1.5: `gittuf` Path-Level Signed Git Policy (`kernel/` & `host-brain/`)
+# Phase 1.5: `gittuf` Path-Level Signed Git Policy (`kernel/`, `cue.mod/`, & `CONTRACTS.sha256`)
 
 This repository uses [gittuf](https://gittuf.dev/) (`v0.19.0+`) to enforce cryptographic, path-level Git policy inside Git refs (`refs/gittuf/policy` and `refs/gittuf/reference-state-log`) independently of GitHub branch protection.
 
@@ -8,7 +8,8 @@ This repository uses [gittuf](https://gittuf.dev/) (`v0.19.0+`) to enforce crypt
 | :--- | :--- | :--- | :--- |
 | `protect-main` | `git:refs/heads/main` | `fatb4f` | `1` valid SSH signature |
 | `protect-kernel-contracts` | `file:kernel/*` | `fatb4f` | `1` valid SSH signature |
-| `protect-host-brain-specs` | `file:host-brain/*` | `fatb4f` | `1` valid SSH signature |
+| `protect-cue-module` | `file:cue.mod/*` | `fatb4f` | `1` valid SSH signature |
+| `protect-contracts-manifest` | `file:CONTRACTS.sha256` | `fatb4f` | `1` valid SSH signature |
 
 ## Prerequisites
 - Install `gittuf` (`go install github.com/gittuf/gittuf@v0.19.0`).
@@ -54,8 +55,14 @@ gittuf policy add-rule -k "$KEY" \
   --create-rsl-entry
 
 gittuf policy add-rule -k "$KEY" \
-  --rule-name protect-host-brain-specs \
-  --rule-pattern "file:host-brain/*" \
+  --rule-name protect-cue-module \
+  --rule-pattern "file:cue.mod/*" \
+  --authorize fatb4f \
+  --create-rsl-entry
+
+gittuf policy add-rule -k "$KEY" \
+  --rule-name protect-contracts-manifest \
+  --rule-pattern "file:CONTRACTS.sha256" \
   --authorize fatb4f \
   --create-rsl-entry
 

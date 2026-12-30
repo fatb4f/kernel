@@ -1,6 +1,6 @@
 # `skills/` — Versioned Agent Skill Bundles
 
-Versioned `SKILL.md` bundles and boundary specs matching `#GeminiSkillSpec` in [projections/gemini/gemini_projection.cue](../projections/gemini/gemini_projection.cue) (`v1.1.0-edge`). All Drive-only thread logs, personal case files, and runtime digests remain strictly outside this public repository.
+Versioned `SKILL.md` bundles and boundary specs matching `#GeminiSkillSpec` in [kernel/projections/gemini/gemini_projection.cue](../kernel/projections/gemini/gemini_projection.cue) (`v1.1.0-edge`). All Drive-only thread logs, personal case files, and runtime digests remain strictly outside this public repository.
 
 ## Skill Parity Table
 
@@ -12,5 +12,5 @@ Versioned `SKILL.md` bundles and boundary specs matching `#GeminiSkillSpec` in [
 | **`domain-projector`** | [`skills/domain-projector/SKILL.md`](domain-projector/SKILL.md) | `planned` *(bundle authored in Phase 2)* | `gdrive_ledger_only` | `/` |
 
 ## Invariants
-- Every skill respects **Git as single source of truth** for `kernel/`, `projections/{host,gemini}/`, `host-brain/` contracts, `policy/`, `semconv/`, and `CONTRACTS.sha256`.
+- Every skill respects **Git as single source of truth** for `kernel/` (`contracts/`, `specs/`, `projections/{host,gemini}/`), `cue.mod/module.cue`, `policy/`, `semconv/`, and `CONTRACTS.sha256`.
 - No cloud skill holds direct local workstation actuation authority; all host proposals flow through `handoff_*.json` (`#BrainLedgerEntry`) -> `agy-cue-bridge` (`#RelayDispatchGate` / `#ShadowPromotionGate`) -> explicit human confirmation.

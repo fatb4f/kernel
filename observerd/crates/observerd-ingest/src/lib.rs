@@ -701,7 +701,7 @@ async fn write_http_response(
 // 2. Strict `0600` Unix Domain Socket Control Server & Client
 // ============================================================================
 
-/// Single-line NDJSON UDS request matching `docs/references/bridge-protocol.md` Section 3.
+/// Single-line NDJSON UDS request matching `kernel/specs/bridge-protocol.md` Section 3.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "kebab-case")]
 pub enum UdsRequest {

@@ -1,9 +1,9 @@
 package positive
 
-import "github.com/fatb4f/kernel/host-brain:plant"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 // 1. Auto-dispatchable non-mutating rotation sentinel (default target_mode: "plan")
-valid_relay_dispatch_auto: plant.#RelayDispatchGate & {
+valid_relay_dispatch_auto: observerkernel.#RelayDispatchGate & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://agy/c_example0001/handoff_20261229-1850.md"
@@ -16,7 +16,7 @@ valid_relay_dispatch_auto: plant.#RelayDispatchGate & {
 }
 
 // 2. Valid wire sentinel awaiting human confirmation before a mutating phase
-valid_relay_pending_human: plant.#RelayReady & {
+valid_relay_pending_human: observerkernel.#RelayReady & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://gemini/c_example0001/handoff_20261229-1630.md"
@@ -30,7 +30,7 @@ valid_relay_pending_human: plant.#RelayReady & {
 }
 
 // 3. Human-approved mutating sentinel passes #RelayDispatchGate
-valid_relay_approved_mutating: plant.#RelayDispatchGate & {
+valid_relay_approved_mutating: observerkernel.#RelayDispatchGate & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://gemini/c_example0001/handoff_20261229-1630.md"
@@ -46,7 +46,7 @@ valid_relay_approved_mutating: plant.#RelayDispatchGate & {
 }
 
 // 4. Canonical JSON handoff URI under brain://kernel/ passes #RelayDispatchGate
-valid_relay_kernel_json_handoff: plant.#RelayDispatchGate & {
+valid_relay_kernel_json_handoff: observerkernel.#RelayDispatchGate & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://kernel/c_example0001/handoff_20261229-1900.json"

@@ -187,7 +187,7 @@ package observerkernel
 	schemaSource:        "otel_semconv_weaver_cue_hybrid"
 	markdownRendering:   "on_demand_weaver_jinja2_cue"
 	notebookDigestExt:   ".md"
-	kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+	kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/brains/kernel/threads"
 	githubPipeline:      "go_github_conversation_centric"
 	mutateKernelOnSync:  false
 }

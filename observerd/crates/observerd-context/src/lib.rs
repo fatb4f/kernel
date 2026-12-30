@@ -10,9 +10,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-/// Hard contract ceiling on worker turns (`host-brain/plant_contract.cue`).
+/// Hard contract ceiling on worker turns (`kernel/projections/host/plant_contract.cue`).
 pub const MAX_TURNS_CEILING: u32 = 25;
-/// Hard contract ceiling on worker respawns (`host-brain/plant_contract.cue`).
+/// Hard contract ceiling on worker respawns (`kernel/projections/host/plant_contract.cue`).
 pub const MAX_RESPAWNS_CEILING: u32 = 2;
 /// Soft context token compaction preemption threshold (`daemon_consolidation_contract.cue`).
 pub const SOFT_CONTEXT_TOKENS: u64 = 260_000;
@@ -240,7 +240,7 @@ impl TtftMonitor {
     }
 }
 
-/// SHA-256 revision-pinned handoff metadata aligned with `host-brain/relay_contract.cue`.
+/// SHA-256 revision-pinned handoff metadata aligned with `kernel/contracts/relay_contract.cue`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct HandoffMetadata {
     pub schema_version: String,
@@ -269,7 +269,7 @@ pub struct HandoffRequest {
 
 /// Build SHA-256 revision-pinned handoff metadata for `observerd hook post-tool`.
 ///
-/// Mirrors the fail-closed rule in `host-brain/relay_contract.cue`:
+/// Mirrors the fail-closed rule in `kernel/contracts/relay_contract.cue`:
 /// mutating phases and phase boundaries always set `requires_human_confirm = true`.
 pub fn build_handoff_metadata(req: &HandoffRequest) -> Result<HandoffMetadata, ContextError> {
     if req.max_hops == 0 || req.max_hops > 5 {

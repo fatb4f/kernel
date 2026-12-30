@@ -46,7 +46,7 @@ type Config struct {
 	OTLPEmitter    *telemetry.Emitter
 }
 
-// HealthResult matches cue.v1.Health result in docs/references/bridge-protocol.md.
+// HealthResult matches cue.v1.Health result in kernel/specs/bridge-protocol.md.
 type HealthResult struct {
 	CUEChannel     string `json:"cue_channel"`
 	EdgeRev        string `json:"edge_rev"`
@@ -126,7 +126,6 @@ type Evaluator struct {
 
 	cueCtx            *cue.Context
 	kernelVal         cue.Value
-	hostBrainVal      cue.Value
 	hostProjVal       cue.Value
 	geminiProjVal     cue.Value
 	relayDispatchGate cue.Value
@@ -143,7 +142,7 @@ type Evaluator struct {
 }
 
 // New initializes the evaluator by verifying CONTRACTS.sha256 and pre-compiling
-// ./kernel, ./host-brain, ./projections/host, and ./projections/gemini.
+// ./kernel/contracts, ./kernel/projections/host, and ./kernel/projections/gemini.
 func New(cfg Config) (*Evaluator, error) {
 	contractsDir, err := resolveContractsDir(cfg.ContractsDir)
 	if err != nil {
@@ -169,7 +168,7 @@ func New(cfg Config) (*Evaluator, error) {
 	loadCfg := &load.Config{
 		Dir: contractsDir,
 	}
-	pkgArgs := []string{"./kernel", "./host-brain", "./projections/host", "./projections/gemini"}
+	pkgArgs := []string{"./kernel/contracts", "./kernel/projections/host", "./kernel/projections/gemini"}
 	insts := load.Instances(pkgArgs, loadCfg)
 	if len(insts) != len(pkgArgs) {
 		return nil, fmt.Errorf("expected %d CUE instances, loaded %d", len(pkgArgs), len(insts))
@@ -191,16 +190,15 @@ func New(cfg Config) (*Evaluator, error) {
 	}
 
 	kernelVal := vals[0]
-	hostBrainVal := vals[1]
-	hostProjVal := vals[2]
-	geminiProjVal := vals[3]
+	hostProjVal := vals[1]
+	geminiProjVal := vals[2]
 
-	relayDispatchGate := hostBrainVal.LookupPath(cue.ParsePath("#RelayDispatchGate"))
-	if err := checkDefinitionValue("plant.#RelayDispatchGate", relayDispatchGate); err != nil {
+	relayDispatchGate := kernelVal.LookupPath(cue.ParsePath("#RelayDispatchGate"))
+	if err := checkDefinitionValue("observerkernel.#RelayDispatchGate", relayDispatchGate); err != nil {
 		return nil, err
 	}
-	cueBridgeVerdict := hostBrainVal.LookupPath(cue.ParsePath("#CueBridgeVerdict"))
-	if err := checkDefinitionValue("plant.#CueBridgeVerdict", cueBridgeVerdict); err != nil {
+	cueBridgeVerdict := hostProjVal.LookupPath(cue.ParsePath("#CueBridgeVerdict"))
+	if err := checkDefinitionValue("host.#CueBridgeVerdict", cueBridgeVerdict); err != nil {
 		return nil, err
 	}
 	shadowPromoGate := kernelVal.LookupPath(cue.ParsePath("#ShadowPromotionGate"))
@@ -212,9 +210,9 @@ func New(cfg Config) (*Evaluator, error) {
 		return nil, err
 	}
 
-	watchdogSchema, err := buildWatchdogSchema(cueCtx, hostBrainVal)
+	watchdogSchema, err := buildWatchdogSchema(cueCtx, hostProjVal)
 	if err != nil {
-		return nil, fmt.Errorf("build worker_watchdog schema from plant_contract.cue: %w", err)
+		return nil, fmt.Errorf("build worker_watchdog schema from kernel/projections/host/plant_contract.cue: %w", err)
 	}
 
 	redactedKeys := extractRedactedKeys(kernelVal)
@@ -229,7 +227,6 @@ func New(cfg Config) (*Evaluator, error) {
 		otlp:              cfg.OTLPEmitter,
 		cueCtx:            cueCtx,
 		kernelVal:         kernelVal,
-		hostBrainVal:      hostBrainVal,
 		hostProjVal:       hostProjVal,
 		geminiProjVal:     geminiProjVal,
 		relayDispatchGate: relayDispatchGate,
@@ -308,7 +305,7 @@ func (e *Evaluator) VetTransition(ctx context.Context, params VetTransitionParam
 		violations = []string{}
 	}
 
-	// Self-verify verdict envelope against plant.#CueBridgeVerdict invariant.
+	// Self-verify verdict envelope against host.#CueBridgeVerdict invariant.
 	if verdict == "allow" {
 		if err := e.verifyVerdictInvariant(evalCtx, verdict, violations); err != nil {
 			verdict = "deny"

@@ -2,12 +2,12 @@
 // Instantiates observerkernel.#ObserverKernel (v1.1.0-edge) for the cloud outer-observer & Customize/Labs plane.
 // Toolchain target: cue edge (cuelang.org/go@master)
 // References:
-//   - kernel/kernel_contract.cue
-//   - kernel/daemon_consolidation_contract.cue
-//   - /External Observer Adaptive Feedback Controller/references/gemini-notebooks-labs-customize-summary.md
+//   - kernel/contracts/kernel_contract.cue
+//   - kernel/contracts/daemon_consolidation_contract.cue
+//   - /External Observer Adaptive Feedback Controller/brains/references/gemini-notebooks-labs-customize-summary.md
 package gemini
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 #GeminiSkillSpec: {
 	name:           string
@@ -63,7 +63,7 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			ownership:    "internal_controlled"
 			signals:      ["logs"]
 			schemaSource: "brain.v1 (application/json)"
-			readOnly:     false // append-only JSON to gemini-brain/threads & kernel-brain/threads; agy-brain strictly read-only
+			readOnly:     false // append-only JSON to brains/gemini/threads & brains/kernel/threads; brains/agy strictly read-only
 		},
 		{
 			id:           "observerd-mcp-ro"
@@ -222,13 +222,13 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			{
 				name:    "ledger.handoff.propose_to_agy"
 				kind:    "control_gated"
-				target:  "gemini-brain/threads/handoff_*.json"
+				target:  "brains/gemini/threads/handoff_*.json"
 				confirm: true
 			},
 			{
 				name:    "ledger.kernel_discussion.sync"
 				kind:    "control_gated"
-				target:  "kernel-brain/threads/summary_*.json"
+				target:  "brains/kernel/threads/summary_*.json"
 				confirm: true
 			},
 		]
@@ -242,14 +242,14 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 		maxSources:       300
 		ledgerRoot:       "/External Observer Adaptive Feedback Controller"
 		rollingDigests: [
-			"/External Observer Adaptive Feedback Controller/kernel/kernel_contract.cue",
-			"/External Observer Adaptive Feedback Controller/kernel/daemon_consolidation_contract.cue",
-			"/External Observer Adaptive Feedback Controller/kernel/brain_ledger_schema.cue",
-			"/External Observer Adaptive Feedback Controller/projections/host/host_projection.cue",
-			"/External Observer Adaptive Feedback Controller/projections/gemini/gemini_projection.cue",
-			"/External Observer Adaptive Feedback Controller/agy-brain/threads/rolling_digest_latest.md",
-			"/External Observer Adaptive Feedback Controller/kernel-brain/threads/rolling_digest_latest.md",
-			"/External Observer Adaptive Feedback Controller/host-brain/telemetry_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/kernel_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/daemon_consolidation_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/brain_ledger_schema.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/gemini/gemini_projection.cue",
+			"/External Observer Adaptive Feedback Controller/brains/agy/digests/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/brains/kernel/digests/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/brains/host/digests/telemetry_digest_latest.md",
 		]
 		outputs: [
 			"mind_map",
@@ -264,17 +264,18 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 		sourceOfTruth: "git_github"
 		syncDirection: "one_way_git_to_drive"
 		gitTracked: [
-			"kernel/",
-			"projections/gemini/",
+			"kernel/contracts/",
+			"kernel/specs/",
+			"kernel/projections/gemini/",
 			"skills/",
 		]
 		privateOnly: []
 		driveOnly: [
-			"gemini-brain/",
-			"kernel-brain/",
-			"references/",
+			"brains/gemini/",
+			"brains/kernel/",
+			"brains/references/",
 		]
-		neverInGit:      ["Private Case Files/"]
+		neverInGit:      ["projects/"]
 		codeWorkspaceFs: "local_posix"
 		brainAccessMode: "systemd_path_rclone_copy"
 	}
@@ -285,7 +286,7 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 		schemaSource:        "otel_semconv_weaver_cue_hybrid"
 		markdownRendering:   "on_demand_weaver_jinja2_cue"
 		notebookDigestExt:   ".md"
-		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/brains/kernel/threads"
 		githubPipeline:      "go_github_conversation_centric"
 		mutateKernelOnSync:  false
 	}
@@ -349,7 +350,7 @@ gemini_customize_labs_catalog: #GeminiCustomizeLabsCatalog & {
 				invocation:     ["/"]
 				stackable:      true
 				actuationScope: "gdrive_ledger_only"
-				purpose:        "Scaffold new /projections/<domain>/ CUE contracts and blueprints (e.g. hospitality-ops-example, android-edge, case-ledger-example)."
+				purpose:        "Scaffold new kernel/projections/<domain>/ CUE contracts and blueprints (e.g. hospitality-ops-example, android-edge, case-ledger-example)."
 			},
 		]
 		connectors: [
@@ -358,7 +359,7 @@ gemini_customize_labs_catalog: #GeminiCustomizeLabsCatalog & {
 				kind:         "google_workspace"
 				auth:         "google_oauth"
 				readOnly:     false
-				exposureRule: "Drive/Docs/Gmail/Calendar access; agy-brain remains strictly read-only by skill invariant."
+				exposureRule: "Drive/Docs/Gmail/Calendar access; brains/agy remains strictly read-only by skill invariant."
 			},
 			{
 				id:           "observerd-mcp-ro"
@@ -411,13 +412,13 @@ gemini_customize_labs_catalog: #GeminiCustomizeLabsCatalog & {
 			containsChats: false
 			shareable:     true
 			rollingDigests: [
-				"kernel_blueprint.md",
-				"daemon_consolidation_blueprint.md",
-				"host_projection_blueprint.md",
-				"gemini_projection_blueprint.md",
-				"host-brain/workstation_blueprint.md",
-				"agy-brain/threads/rolling_digest_latest.md",
-				"host-brain/telemetry_digest_latest.md",
+				"kernel/specs/kernel_blueprint.md",
+				"kernel/specs/daemon_consolidation_blueprint.md",
+				"kernel/projections/host/host_projection_blueprint.md",
+				"kernel/projections/gemini/gemini_projection_blueprint.md",
+				"kernel/projections/host/workstation_blueprint.md",
+				"brains/agy/digests/rolling_digest_latest.md",
+				"brains/host/digests/telemetry_digest_latest.md",
 			]
 			studioOutputs: ["mind_map", "audio_overview", "video_overview", "slide_deck", "quiz"]
 		},

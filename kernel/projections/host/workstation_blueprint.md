@@ -188,7 +188,7 @@ Standardizing on **`cue edge`** across `agy-admin-golang`, `telemetryd`, `hwledg
 ## 3. Unified Plant Contract (`plant_contract.cue` — CUE Edge)
 
 ```cue
-package plant
+package host
 
 #SliceName: =~"^app-[a-z0-9-]+\\.slice$"
 #SockPath:  =~"^/run/user/[0-9]+/.+\\.sock$"

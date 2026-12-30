@@ -1,18 +1,18 @@
-# Strict allowlist for one-way Git -> Drive contract mirroring.
-# Drive-only folders (agy-brain/, gemini-brain/, references/, runtime digests,
-# and private case files) are never touched by rclone copy.
-+ /cue.mod/module.cue
-+ /kernel/kernel_contract.cue
-+ /kernel/kernel_blueprint.md
-+ /kernel/brain_ledger_schema.cue
-+ /kernel/daemon_consolidation_contract.cue
-+ /kernel/daemon_consolidation_blueprint.md
+# Strict allowlist for one-way Git -> Drive mirroring of kernel/ into <REMOTE>kernel/.
+# Git-root cue.mod/module.cue and CONTRACTS.sha256 are mirrored via explicit `rclone copyto`
+# into <REMOTE>kernel/cue.mod/module.cue and <REMOTE>kernel/CONTRACTS.sha256 by scripts/sync_drive.sh.
+# Drive-only pillars (brains/, projects/) are never touched by rclone.
++ /contracts/kernel_contract.cue
++ /contracts/brain_ledger_schema.cue
++ /contracts/daemon_consolidation_contract.cue
++ /contracts/relay_contract.cue
++ /specs/kernel_blueprint.md
++ /specs/daemon_consolidation_blueprint.md
++ /specs/bridge-protocol.md
 + /projections/host/host_projection.cue
 + /projections/host/host_projection_blueprint.md
++ /projections/host/plant_contract.cue
++ /projections/host/workstation_blueprint.md
 + /projections/gemini/gemini_projection.cue
 + /projections/gemini/gemini_projection_blueprint.md
-+ /host-brain/plant_contract.cue
-+ /host-brain/relay_contract.cue
-+ /host-brain/workstation_blueprint.md
-+ /CONTRACTS.sha256
 - *

@@ -1,7 +1,7 @@
 // External Observer Adaptive Feedback Controller — Stateless Client Relay Sentinel Contract
 // Toolchain target: cue edge (cuelang.org/go@master, language v0.19.0)
 // Reused unchanged by Phase 2 observerd & agy-cue-bridge (cue.v1.VetTransition).
-package plant
+package observerkernel
 
 import "time"
 

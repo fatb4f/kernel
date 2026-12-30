@@ -1,6 +1,6 @@
 package negative
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 invalid_brain_ledger_timestamp: observerkernel.#BrainLedgerEntry & {
 	schema_version: "brain.v1"

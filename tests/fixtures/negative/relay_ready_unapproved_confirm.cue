@@ -1,8 +1,8 @@
 package negative
 
-import "github.com/fatb4f/kernel/host-brain:plant"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
-invalid_relay_unapproved_confirm: plant.#RelayDispatchGate & {
+invalid_relay_unapproved_confirm: observerkernel.#RelayDispatchGate & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://gemini/c_example0001/handoff_20261229-1630.md"

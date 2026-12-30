@@ -285,7 +285,7 @@ impl ObserverdCore {
         Ok(state.store.query_by_trace_id(trace_id)?)
     }
 
-    /// Handle a single NDJSON UDS request matching `docs/references/bridge-protocol.md`.
+    /// Handle a single NDJSON UDS request matching `kernel/specs/bridge-protocol.md`.
     pub async fn handle_uds_request(&self, req: UdsRequest) -> Value {
         match req {
             UdsRequest::Statusline => {

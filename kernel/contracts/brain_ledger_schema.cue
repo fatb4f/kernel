@@ -20,7 +20,7 @@ import "time"
 	note: string
 }
 
-// Optional routing metadata for kernel-brain/threads/*.json -> go-github conversation-centric pipeline
+// Optional routing metadata for brains/kernel/threads/*.json -> go-github conversation-centric pipeline
 #GitHubConversationTarget: {
 	repo:      string & =~"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 	kind:      "discussion" | "issue" | "rfc"
@@ -30,9 +30,9 @@ import "time"
 }
 
 // Canonical application/json ledger entry stored in:
-//   - /gemini-brain/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
-//   - /kernel-brain/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
-//   - /agy-brain/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
+//   - /brains/gemini/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
+//   - /brains/kernel/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
+//   - /brains/agy/threads/<thread_id>--<slug>/{summary|handoff|artifact}_<YYYYMMDD-HHMM>.json
 #BrainLedgerEntry: {
 	schema_version: "brain.v1"
 	brain:          #BrainNamespace

@@ -1,6 +1,6 @@
 package positive
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 valid_shadow_promotion_gate: observerkernel.#ShadowPromotionGate & {
 	ruleId:                "host.context.compaction_drift"

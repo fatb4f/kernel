@@ -3,14 +3,13 @@ package positive
 
 import (
 	"list"
-	"github.com/fatb4f/kernel/kernel:observerkernel"
-	"github.com/fatb4f/kernel/projections/host"
-	"github.com/fatb4f/kernel/projections/gemini"
-	"github.com/fatb4f/kernel/host-brain:plant"
+	"github.com/fatb4f/kernel/kernel/contracts:observerkernel"
+	"github.com/fatb4f/kernel/kernel/projections/host"
+	"github.com/fatb4f/kernel/kernel/projections/gemini"
 )
 
-// 1. Concrete instantiation of host-brain/plant_contract.cue
-host_plant_instance: plant.#WorkstationContract & {
+// 1. Concrete instantiation of kernel/projections/host/plant_contract.cue
+host_plant_instance: host.#WorkstationContract & {
 	plant: {
 		panes: {
 			editor: args: ["--listen", "/run/user/1000/nvim.sock"]

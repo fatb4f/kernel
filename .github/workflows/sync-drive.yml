@@ -6,10 +6,9 @@ on:
     paths:
       - "cue.mod/module.cue"
       - "kernel/**"
-      - "projections/**"
-      - "host-brain/**"
       - "CONTRACTS.sha256"
       - "ops/rclone/mirror-filter.txt"
+      - "scripts/sync_drive.sh"
   workflow_dispatch:
 
 permissions: {}

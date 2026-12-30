@@ -43,22 +43,22 @@ var (
 	}
 )
 
-// buildWatchdogSchema derives the worker_watchdog CUE schema directly from host-brain/plant_contract.cue.
-func buildWatchdogSchema(cueCtx *cue.Context, hostBrainVal cue.Value) (cue.Value, error) {
-	maxTurns := hostBrainVal.LookupPath(cue.ParsePath("#ObserverController.watchdogs.max_turns_per_worker"))
-	if err := checkDefinitionValue("plant.#ObserverController.watchdogs.max_turns_per_worker", maxTurns); err != nil {
+// buildWatchdogSchema derives the worker_watchdog CUE schema directly from kernel/projections/host/plant_contract.cue.
+func buildWatchdogSchema(cueCtx *cue.Context, hostProjVal cue.Value) (cue.Value, error) {
+	maxTurns := hostProjVal.LookupPath(cue.ParsePath("#ObserverController.watchdogs.max_turns_per_worker"))
+	if err := checkDefinitionValue("host.#ObserverController.watchdogs.max_turns_per_worker", maxTurns); err != nil {
 		return cue.Value{}, err
 	}
-	maxRespawns := hostBrainVal.LookupPath(cue.ParsePath("#ObserverController.watchdogs.max_respawns"))
-	if err := checkDefinitionValue("plant.#ObserverController.watchdogs.max_respawns", maxRespawns); err != nil {
+	maxRespawns := hostProjVal.LookupPath(cue.ParsePath("#ObserverController.watchdogs.max_respawns"))
+	if err := checkDefinitionValue("host.#ObserverController.watchdogs.max_respawns", maxRespawns); err != nil {
 		return cue.Value{}, err
 	}
-	captureRaw := hostBrainVal.LookupPath(cue.ParsePath("#Plant.services.telemetryd.capture_raw_prompts"))
-	if err := checkDefinitionValue("plant.#Plant.services.telemetryd.capture_raw_prompts", captureRaw); err != nil {
+	captureRaw := hostProjVal.LookupPath(cue.ParsePath("#Plant.services.telemetryd.capture_raw_prompts"))
+	if err := checkDefinitionValue("host.#Plant.services.telemetryd.capture_raw_prompts", captureRaw); err != nil {
 		return cue.Value{}, err
 	}
-	evalTimeoutConstraint := hostBrainVal.LookupPath(cue.ParsePath("#CueToolchain.eval_timeout_ms"))
-	if err := checkDefinitionValue("plant.#CueToolchain.eval_timeout_ms", evalTimeoutConstraint); err != nil {
+	evalTimeoutConstraint := hostProjVal.LookupPath(cue.ParsePath("#CueToolchain.eval_timeout_ms"))
+	if err := checkDefinitionValue("host.#CueToolchain.eval_timeout_ms", evalTimeoutConstraint); err != nil {
 		return cue.Value{}, err
 	}
 	// Verify plant_contract.cue still enforces <=150 ceiling.
@@ -89,7 +89,7 @@ func buildWatchdogSchema(cueCtx *cue.Context, hostBrainVal cue.Value) (cue.Value
 	return schema, nil
 }
 
-// extractRedactedKeys reads #DefaultRedactedKeys from kernel/kernel_contract.cue.
+// extractRedactedKeys reads #DefaultRedactedKeys from kernel/contracts/kernel_contract.cue.
 func extractRedactedKeys(kernelVal cue.Value) map[string]struct{} {
 	keys := make(map[string]struct{})
 	listVal := kernelVal.LookupPath(cue.ParsePath("#DefaultRedactedKeys"))

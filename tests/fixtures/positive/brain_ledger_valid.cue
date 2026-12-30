@@ -1,6 +1,6 @@
 package positive
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 valid_brain_ledger_entry: observerkernel.#BrainLedgerEntry & {
 	schema_version: "brain.v1"
@@ -41,9 +41,9 @@ valid_brain_ledger_entry: observerkernel.#BrainLedgerEntry & {
 }
 
 valid_markdown_render_request: observerkernel.#MarkdownRenderRequest & {
-	input_json_paths: ["kernel-brain/threads/c_example0001--kernel-v110-ledger-check/summary_20261229-1900.json"]
+	input_json_paths: ["brains/kernel/threads/c_example0001--kernel-v110-ledger-check/summary_20261229-1900.json"]
 	weaver_template:  "templates/notebook_digest.md.j2"
 	semconv_registry: "semconv/"
-	output_path:      "kernel-brain/threads/rolling_digest_latest.md"
+	output_path:      "brains/kernel/digests/rolling_digest_latest.md"
 	max_sources:      100
 }

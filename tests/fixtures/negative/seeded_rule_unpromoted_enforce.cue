@@ -1,6 +1,6 @@
 package negative
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 invalid_unpromoted_seeded_rule: observerkernel.#PolicyRule & {
 	id:                 "host.seeded.unvetted"

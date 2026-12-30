@@ -33,7 +33,7 @@ just verify-drive-parity
 ```
 
 ### Guardrails Built Into `scripts/sync_drive.sh`
-- **Strict allowlist:** `ops/rclone/mirror-filter.txt` mirrors only Git-owned contracts, blueprints, `cue.mod/module.cue`, and `CONTRACTS.sha256`. Drive-only folders (`agy-brain/`, `gemini-brain/`, `references/`, `host-brain/telemetry_digest_latest.md`, and private case files) are never modified.
+- **Strict allowlist (3-pillar Drive layout):** `ops/rclone/mirror-filter.txt` mirrors `kernel/` into `<REMOTE>kernel/`, and `scripts/sync_drive.sh` mirrors Git-root `cue.mod/module.cue` and `CONTRACTS.sha256` via explicit `rclone copyto` into `<REMOTE>kernel/cue.mod/module.cue` and `<REMOTE>kernel/CONTRACTS.sha256`. Drive-only pillars (`brains/`, `projects/`) are never modified.
 - **Fail-closed:** Refuses to upload unless `scripts/vet_all.sh` and `CONTRACTS.sha256` pass.
 - **Rate-limit hardened:** `--tpslimit 4 --tpslimit-burst 8 --drive-pacer-min-sleep 100ms --drive-pacer-burst 50 --fast-list --drive-skip-gdocs`.
 - **Byte-for-byte parity:** `--verify` reads back each mirrored plain-text file via `rclone cat --drive-skip-gdocs` and checks its SHA-256 hash against `CONTRACTS.sha256`.

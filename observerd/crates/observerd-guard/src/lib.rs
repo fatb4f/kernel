@@ -1,8 +1,8 @@
 //! Fail-closed `agy-cue-bridge` JSON-RPC 2.0 supervisor (`<= 150ms` deadline)
 //! and deterministic `observerd hook pre-tool` destructive git/fs/secret blocker.
 //!
-//! Wire contract: `docs/references/bridge-protocol.md`
-//! Contract invariants: `host-brain/plant_contract.cue` (`eval_timeout_ms <= 150`, `fail_closed: true`)
+//! Wire contract: `kernel/specs/bridge-protocol.md`
+//! Contract invariants: `kernel/projections/host/plant_contract.cue` (`eval_timeout_ms <= 150`, `fail_closed: true`)
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -22,9 +22,9 @@ use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use tokio::sync::Mutex;
 use tracing::warn;
 
-/// Hard maximum RPC deadline enforced by `host-brain/plant_contract.cue`.
+/// Hard maximum RPC deadline enforced by `kernel/projections/host/plant_contract.cue`.
 pub const MAX_EVAL_TIMEOUT_MS: u64 = 150;
-/// Minimum allowed RPC deadline (`host-brain/plant_contract.cue`).
+/// Minimum allowed RPC deadline (`kernel/projections/host/plant_contract.cue`).
 pub const MIN_EVAL_TIMEOUT_MS: u64 = 10;
 
 /// Errors returned by non-verdict bridge RPCs or invalid configuration.
@@ -112,7 +112,7 @@ pub struct HealthResult {
     pub gemara_policy_id: String,
 }
 
-/// Verdict enum matching `plant.#CueBridgeVerdict.verdict`.
+/// Verdict enum matching `host.#CueBridgeVerdict.verdict`.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Verdict {
@@ -348,7 +348,7 @@ impl CueBridgeClient {
         match self.call_raw("cue.v1.VetTransition", params).await {
             Ok(raw) => match serde_json::from_value::<VetTransitionResult>(raw) {
                 Ok(mut res) => {
-                    // Enforce `plant.#CueBridgeVerdict`: allow MUST have empty violations.
+                    // Enforce `host.#CueBridgeVerdict`: allow MUST have empty violations.
                     if res.verdict == Verdict::Allow && !res.violations.is_empty() {
                         warn!(
                             violations = ?res.violations,

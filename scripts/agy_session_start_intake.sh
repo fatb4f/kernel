@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# On-demand Antigravity SessionStart hook: checks gdrive-kernel:gemini-brain/threads/
+# On-demand Antigravity SessionStart hook: checks gdrive-kernel:brains/gemini/threads/
 # strictly read-only via rclone (zero background polling) and reports recent handoff_*.md files.
 # Always exits 0 with strict Antigravity protojson on stdout (fails open cleanly when offline).
 set -uo pipefail
@@ -41,7 +41,7 @@ if [ "$use_cache" -eq 0 ]; then
 		emit_empty
 	fi
 	tmp_cache="${CACHE_FILE}.$$.tmp"
-	if timeout 10s rclone lsf "${RCLONE_REMOTE}gemini-brain/threads/" \
+	if timeout 10s rclone lsf "${RCLONE_REMOTE}brains/gemini/threads/" \
 		--recursive \
 		--files-only \
 		--format tp \
@@ -82,7 +82,7 @@ if [ -z "$handoff_lines" ]; then
 	emit_empty
 fi
 
-msg="$(printf 'Recent Drive handoffs discovered via on-demand rclone intake (gemini-brain/threads/, last %s):\n%sUse rclone cat --drive-skip-gdocs for canonical .json (#BrainLedgerEntry) or --drive-export-formats md for legacy Google Docs; respect gdriveMode: readonly-only.' "$MAX_AGE" "$handoff_lines")"
+msg="$(printf 'Recent Drive handoffs discovered via on-demand rclone intake (brains/gemini/threads/, last %s):\n%sUse rclone cat --drive-skip-gdocs for canonical .json (#BrainLedgerEntry) or --drive-export-formats md for legacy Google Docs; respect gdriveMode: readonly-only.' "$MAX_AGE" "$handoff_lines")"
 
 jq -n --arg msg "$msg" '{injectSteps: [{systemMessage: {systemMessage: $msg}}]}'
 exit 0

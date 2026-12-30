@@ -2,15 +2,15 @@
 
 Stateless Go evaluator sidecar built against `cuelang.org/go` (`cue edge`, `language.version: "v0.19.0"`) and `github.com/gemaraproj/go-gemara` (`v0.13.0`).
 
-Implements the frozen Phase 2 NDJSON JSON-RPC 2.0 wire contract defined in [`docs/references/bridge-protocol.md`](../docs/references/bridge-protocol.md).
+Implements the frozen Phase 2 NDJSON JSON-RPC 2.0 wire contract defined in [`kernel/specs/bridge-protocol.md`](../kernel/specs/bridge-protocol.md).
 
 ## Capabilities
 
-- **Zero Mutable State / Zero Actuation:** Pre-loads and caches compiled CUE instances (`./kernel`, `./host-brain`, `./projections/host`, `./projections/gemini`) at startup and pins `contract_digest` to the SHA-256 of `CONTRACTS.sha256`.
-- **Hard Latency & Fail-Closed Ceiling:** Evaluates every RPC inside `context.WithTimeout` capped to `10..150ms` (`host-brain/plant_contract.cue`). Any timeout, unknown FSM, or CUE evaluation failure fails closed with `verdict: "deny"` (or `eligible: false`).
+- **Zero Mutable State / Zero Actuation:** Pre-loads and caches compiled CUE instances (`./kernel/contracts`, `./kernel/projections/host`, `./kernel/projections/gemini`) at startup and pins `contract_digest` to the SHA-256 of `CONTRACTS.sha256`.
+- **Hard Latency & Fail-Closed Ceiling:** Evaluates every RPC inside `context.WithTimeout` capped to `10..150ms` (`kernel/projections/host/plant_contract.cue`). Any timeout, unknown FSM, or CUE evaluation failure fails closed with `verdict: "deny"` (or `eligible: false`).
 - **JSON-RPC 2.0 Methods (`stdio` or `0600` UDS):**
   - `cue.v1.Health` — reports `cue_channel: "edge"`, `edge_rev`, `contract_digest`, and `gemara_policy_id`.
-  - `cue.v1.VetTransition` — evaluates `relay_dispatch` (`plant.#RelayDispatchGate`), `worker_watchdog` (`turns <= 25`, `respawns <= 2`, `eval_timeout_ms <= 150`, `capture_raw_prompts == false`), and `pre_tool_guard` (blocks destructive git/fs commands, `#DefaultRedactedKeys` secret/prompt keys, and unapproved `control_gated` actions).
+  - `cue.v1.VetTransition` — evaluates `relay_dispatch` (`observerkernel.#RelayDispatchGate`), `worker_watchdog` (`turns <= 25`, `respawns <= 2`, `eval_timeout_ms <= 150`, `capture_raw_prompts == false`), and `pre_tool_guard` (blocks destructive git/fs commands, `#DefaultRedactedKeys` secret/prompt keys, and unapproved `control_gated` actions).
   - `cue.v1.EvalPromotion` — unifies strictly against `observerkernel.#ShadowPromotionGate` (`minSoakSamples >= 100`, `observedSamples >= minSoakSamples`, `realTrafficFalsePos == 0`, `hypothesesRun >= 1`, `hypothesesMatched == hypothesesRun`, `syntheticLeakedToProd == 0`).
   - `cue.v1.ExportConfig` — exports `plant`, `host_projection`, `gemini_projection`, or `relay_contract` as `json` or `yaml` with `sha256`.
 - **Gemara Layer 5 & Layer 6 Logs (`go-gemara`):**

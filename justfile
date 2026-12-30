@@ -6,7 +6,7 @@ default:
 
 # Format all CUE files canonically
 fmt:
-    find kernel projections host-brain tests/fixtures -name '*.cue' -print0 | xargs -0 cue fmt
+    find kernel tests/fixtures -name '*.cue' -print0 | xargs -0 cue fmt
 
 # Regenerate deterministic CONTRACTS.sha256 manifest
 digest:

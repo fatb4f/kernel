@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stateless agy client relay dispatcher, emitter, approval gate, and status tool (pre-observerd).
-# Validates relay.ready sentinels fail-closed against host-brain/relay_contract.cue (#RelayReady / #RelayDispatchGate).
+# Validates relay.ready sentinels fail-closed against kernel/contracts/relay_contract.cue (#RelayReady / #RelayDispatchGate).
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -114,7 +114,7 @@ cue_vet_sentinel() {
 	local err_file="$3"
 	(
 		cd "$REPO_DIR"
-		cue vet -c -d "$schema_def" ./host-brain json: "$sentinel_path"
+		cue vet -c -d "$schema_def" ./kernel/contracts json: "$sentinel_path"
 	) >"$err_file" 2>&1
 }
 
@@ -232,10 +232,10 @@ sync_drive_for_relay() {
 		return 1
 	fi
 
-	# 1. Scoped write: ONLY push staged thread snapshots to agy-brain/threads/ (never mirrored contract paths).
+	# 1. Scoped write: ONLY push staged thread snapshots to brains/agy/threads/ (never mirrored contract paths).
 	if [ -n "$(find "$AGY_OUTBOX_DIR" -mindepth 1 -maxdepth 2 -type f 2>/dev/null | head -n 1)" ]; then
-		log "Syncing staged agy-brain thread snapshots to ${RCLONE_REMOTE}agy-brain/threads/"
-		rclone copy "$AGY_OUTBOX_DIR" "${RCLONE_REMOTE}agy-brain/threads/" \
+		log "Syncing staged agy thread snapshots to ${RCLONE_REMOTE}brains/agy/threads/"
+		rclone copy "$AGY_OUTBOX_DIR" "${RCLONE_REMOTE}brains/agy/threads/" \
 			--drive-skip-gdocs \
 			--fast-list \
 			--checksum \
@@ -248,9 +248,9 @@ sync_drive_for_relay() {
 	brain_name="${rest%%/*}"
 	sub_path="${rest#*/}"
 	case "$brain_name" in
-		gemini) remote_root="gemini-brain/threads" ;;
-		kernel) remote_root="kernel-brain/threads" ;;
-		agy)    remote_root="agy-brain/threads" ;;
+		gemini) remote_root="brains/gemini/threads" ;;
+		kernel) remote_root="brains/kernel/threads" ;;
+		agy)    remote_root="brains/agy/threads" ;;
 		*)      return 0 ;;
 	esac
 
@@ -273,7 +273,7 @@ sync_drive_for_relay() {
 		if rclone cat "${RCLONE_REMOTE}${remote_root}/${remote_dir}/${file_base}" \
 			--drive-skip-gdocs "${RCLONE_COMMON_FLAGS[@]}" > "${target_file}.tmp" 2>/dev/null; then
 			local vet_err="${target_file}.cue.err"
-			if (cd "$REPO_DIR" && cue vet -c -d '#BrainLedgerEntry' ./kernel json: "${target_file}.tmp") >"$vet_err" 2>&1; then
+			if (cd "$REPO_DIR" && cue vet -c -d '#BrainLedgerEntry' ./kernel/contracts json: "${target_file}.tmp") >"$vet_err" 2>&1; then
 				rm -f "$vet_err"
 				mv -f "${target_file}.tmp" "$target_file"
 				printf '%s\n' "$target_file" > "$local_handoff_out"

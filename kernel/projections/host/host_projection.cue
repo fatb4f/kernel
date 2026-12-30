@@ -2,12 +2,12 @@
 // Instantiates observerkernel.#ObserverKernel (v1.1.0-edge) for the local Linux/systemd + AGY host plant.
 // Toolchain target: cue edge (cuelang.org/go@master)
 // References:
-//   - host-brain/plant_contract.cue
-//   - host-brain/workstation_blueprint.md
-//   - kernel/kernel_contract.cue
+//   - kernel/projections/host/plant_contract.cue
+//   - kernel/projections/host/workstation_blueprint.md
+//   - kernel/contracts/kernel_contract.cue
 package host
 
-import "github.com/fatb4f/kernel/kernel:observerkernel"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 host_projection: observerkernel.#ObserverKernel & {
 	domainName: "host-workstation-observer"
@@ -308,19 +308,19 @@ host_projection: observerkernel.#ObserverKernel & {
 		maxSources:       300
 		ledgerRoot:       "/External Observer Adaptive Feedback Controller"
 		rollingDigests: [
-			"/External Observer Adaptive Feedback Controller/kernel/kernel_contract.cue",
-			"/External Observer Adaptive Feedback Controller/kernel/kernel_blueprint.md",
-			"/External Observer Adaptive Feedback Controller/kernel/brain_ledger_schema.cue",
-			"/External Observer Adaptive Feedback Controller/projections/host/host_projection.cue",
-			"/External Observer Adaptive Feedback Controller/projections/host/host_projection_blueprint.md",
-			"/External Observer Adaptive Feedback Controller/host-brain/plant_contract.cue",
-			"/External Observer Adaptive Feedback Controller/host-brain/relay_contract.cue",
-			"/External Observer Adaptive Feedback Controller/host-brain/workstation_blueprint.md",
-			"/External Observer Adaptive Feedback Controller/references/awesome-antigravity-plugins-summary.md",
-			"/External Observer Adaptive Feedback Controller/references/gemini-notebooks-labs-customize-summary.md",
-			"/External Observer Adaptive Feedback Controller/agy-brain/threads/rolling_digest_latest.md",
-			"/External Observer Adaptive Feedback Controller/kernel-brain/threads/rolling_digest_latest.md",
-			"/External Observer Adaptive Feedback Controller/host-brain/telemetry_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/kernel_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/specs/kernel_blueprint.md",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/brain_ledger_schema.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/relay_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection_blueprint.md",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/host/plant_contract.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/projections/host/workstation_blueprint.md",
+			"/External Observer Adaptive Feedback Controller/brains/references/awesome-antigravity-plugins-summary.md",
+			"/External Observer Adaptive Feedback Controller/brains/references/gemini-notebooks-labs-customize-summary.md",
+			"/External Observer Adaptive Feedback Controller/brains/agy/digests/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/brains/kernel/digests/rolling_digest_latest.md",
+			"/External Observer Adaptive Feedback Controller/brains/host/digests/telemetry_digest_latest.md",
 		]
 		outputs: [
 			"mind_map",
@@ -335,29 +335,29 @@ host_projection: observerkernel.#ObserverKernel & {
 		sourceOfTruth: "git_github"
 		syncDirection: "one_way_git_to_drive"
 		gitTracked: [
-			"kernel/",
-			"projections/host/",
-			"projections/gemini/",
-			"host-brain/plant_contract.cue",
-			"host-brain/relay_contract.cue",
-			"host-brain/workstation_blueprint.md",
+			"cue.mod/module.cue",
+			"CONTRACTS.sha256",
+			"kernel/contracts/",
+			"kernel/specs/",
+			"kernel/projections/host/",
+			"kernel/projections/gemini/",
 			"observerd/",
 			"agy-cue-bridge/",
 			"semconv/",
 			"skills/",
 		]
 		privateOnly: [
-			"projections/hospitality-ops-example/",
-			"projections/case-ledger-example/",
+			"kernel/projections/hospitality-ops-example/",
+			"kernel/projections/case-ledger-example/",
 		]
 		driveOnly: [
-			"agy-brain/",
-			"gemini-brain/",
-			"kernel-brain/",
-			"references/",
-			"host-brain/telemetry_digest_latest.md",
+			"brains/agy/",
+			"brains/gemini/",
+			"brains/kernel/",
+			"brains/host/digests/telemetry_digest_latest.md",
+			"brains/references/",
 		]
-		neverInGit:      ["Private Case Files/"]
+		neverInGit:      ["projects/"]
 		codeWorkspaceFs: "local_posix"
 		brainAccessMode: "systemd_path_rclone_copy"
 	}
@@ -368,7 +368,7 @@ host_projection: observerkernel.#ObserverKernel & {
 		schemaSource:        "otel_semconv_weaver_cue_hybrid"
 		markdownRendering:   "on_demand_weaver_jinja2_cue"
 		notebookDigestExt:   ".md"
-		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/kernel-brain/threads"
+		kernelDiscussionDir: "/External Observer Adaptive Feedback Controller/brains/kernel/threads"
 		githubPipeline:      "go_github_conversation_centric"
 		mutateKernelOnSync:  false
 	}

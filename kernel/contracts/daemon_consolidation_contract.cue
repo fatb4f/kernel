@@ -2,11 +2,11 @@
 // Toolchain target: cue edge (cuelang.org/go@master)
 // Version: 1.1.0-edge
 // References:
-//   - kernel/kernel_contract.cue
-//   - kernel/brain_ledger_schema.cue
-//   - projections/host/host_projection.cue
-//   - host-brain/plant_contract.cue
-//   - host-brain/relay_contract.cue
+//   - kernel/contracts/kernel_contract.cue
+//   - kernel/contracts/brain_ledger_schema.cue
+//   - kernel/contracts/relay_contract.cue
+//   - kernel/projections/host/host_projection.cue
+//   - kernel/projections/host/plant_contract.cue
 package observerkernel
 
 // 1. Canonical Domain Registry (all domains isomorphic to #ObserverKernel)
@@ -30,7 +30,7 @@ package observerkernel
 		{
 			id:                "host-workstation-observer"
 			kind:              "workstation"
-			projectionPath:    "/External Observer Adaptive Feedback Controller/projections/host/"
+			projectionPath:    "/External Observer Adaptive Feedback Controller/kernel/projections/host/"
 			status:            "active"
 			innerLoopOwner:    "observerd"
 			outerObserver:     "gemini_notebook"
@@ -47,7 +47,7 @@ package observerkernel
 		{
 			id:                "android-edge-node"
 			kind:              "mobile_edge"
-			projectionPath:    "/External Observer Adaptive Feedback Controller/projections/android-edge/"
+			projectionPath:    "/External Observer Adaptive Feedback Controller/kernel/projections/android-edge/"
 			status:            "planned"
 			innerLoopOwner:    "hachineo_leaf"
 			outerObserver:     "gemini_notebook"
@@ -61,7 +61,7 @@ package observerkernel
 		{
 			id:                "hospitality-ops-example"
 			kind:              "business_ops"
-			projectionPath:    "/External Observer Adaptive Feedback Controller/projections/hospitality-ops-example/"
+			projectionPath:    "/External Observer Adaptive Feedback Controller/kernel/projections/hospitality-ops-example/"
 			status:            "planned"
 			innerLoopOwner:    "observerd"
 			outerObserver:     "gemini_notebook"
@@ -75,7 +75,7 @@ package observerkernel
 		{
 			id:                "case-ledger-example"
 			kind:              "case_ledger"
-			projectionPath:    "/External Observer Adaptive Feedback Controller/projections/case-ledger-example/"
+			projectionPath:    "/External Observer Adaptive Feedback Controller/kernel/projections/case-ledger-example/"
 			status:            "planned"
 			innerLoopOwner:    "none"
 			outerObserver:     "gemini_notebook"
@@ -95,7 +95,7 @@ package observerkernel
 			outerObserver:     "gemini_notebook"
 			actuationBoundary: "fail_closed_cue"
 			gemaraExport:      false // Uses native SemConv + Weaver + CUE JSON ledger
-			primaryEmitters:   ["agy-brain", "gemini-brain", "kernel-brain", "host-brain", "rolling-digests"]
+			primaryEmitters:   ["brains/agy", "brains/gemini", "brains/kernel", "brains/host", "rolling-digests"]
 			upstreamReferences: [
 				"COG Second Brain", "NotebookLM via Antigravity", "Daily Work Summary",
 				"cc-suite", "IDE & AI Rules Sync", "Antigravity Meta Plugin Kit", "Skill Forge",
@@ -203,7 +203,7 @@ package observerkernel
 		},
 		{
 			crate:             "observerd-sync"
-			responsibility:    "DuckDB analytical rollup compiling canonical JSON snapshots into on-demand Weaver Jinja2 Markdown digests, one-way Git->Drive mirrors, optional OpenSSF Gemara Layer 5/6 exports, and kernel-brain/threads -> go-github conversation pipeline feeds."
+			responsibility:    "DuckDB analytical rollup compiling canonical JSON snapshots into on-demand Weaver Jinja2 Markdown digests, one-way Git->Drive mirrors, optional OpenSSF Gemara Layer 5/6 exports, and brains/kernel/threads -> go-github conversation pipeline feeds."
 			replacesUpstream:  ["Daily Work Summary", "NotebookLM via Antigravity (local rollup)"]
 			zeroLLMHotPath:    true
 			failClosed:        false
@@ -238,14 +238,14 @@ package observerkernel
 		gdrive_ledger: {
 			role:          "Canonical durable JSON state & cross-brain contract mirror (/External Observer Adaptive Feedback Controller)"
 			canonicalMime: "application/json"
-			layout:        ["kernel/", "kernel-brain/", "projections/", "references/", "agy-brain/", "gemini-brain/", "host-brain/", "Private Case Files/"]
+			layout:        ["kernel/", "brains/", "projects/"]
 			syncEngine:    "one_way_git_to_drive_and_rclone_checkpointed_micro_batch"
-			githubFeed:    "kernel-brain/threads/*.json -> go-github conversation-centric pipeline"
+			githubFeed:    "brains/kernel/threads/*.json -> go-github conversation-centric pipeline"
 		}
 		gemini_cloud: {
 			role:           "Outer semantic observer: Gemini Agent (brain-ledger JSON + readonly MCP), Gemini Notebooks (<=300 sources over Jinja2-rendered .md digests), Mind Maps"
 			actuation:      false
-			feedbackToCore: "gemini-brain/threads/handoff_*.json -> observerd -> agy-cue-bridge -> human_confirm -> agy"
+			feedbackToCore: "brains/gemini/threads/handoff_*.json -> observerd -> agy-cue-bridge -> human_confirm -> agy"
 		}
 	}
 }

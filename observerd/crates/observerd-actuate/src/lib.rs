@@ -14,7 +14,7 @@ use tracing::warn;
 /// Default A2UI 1.0 loopback listen address (`kernel/daemon_consolidation_contract.cue`).
 pub const DEFAULT_A2UI_ADDR: &str = "127.0.0.1:4319";
 
-/// Canonical actuator command allowlist from `host-brain/plant_contract.cue`.
+/// Canonical actuator command allowlist from `kernel/projections/host/plant_contract.cue`.
 pub const ALLOWED_ACTUATOR_COMMANDS: &[&str] =
     &["app2unit", "wezterm cli", "nvim --remote", "agy-server-rpc"];
 
@@ -59,7 +59,7 @@ impl Default for StatusSnapshot {
 
 /// Format a compact, deterministic single-line status string in microseconds.
 ///
-/// Matches `docs/references/bridge-protocol.md` Section 3:
+/// Matches `kernel/specs/bridge-protocol.md` Section 3:
 /// `observerd: ok | turns=0/25 | drops=0 | soak=0`
 #[must_use]
 pub fn format_statusline(snapshot: &StatusSnapshot) -> String {

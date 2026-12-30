@@ -342,14 +342,20 @@ mod tests {
     fn rclone_seam_defaults_to_dry_run_and_rate_limits() {
         let mut seam = RcloneSyncSeam::new(RcloneConfig::default());
         let first = seam
-            .sync_file(Path::new("/tmp/digest.md"), "gdrive:host-brain/digest.md")
+            .sync_file(
+                Path::new("/tmp/digest.md"),
+                "gdrive:brains/host/digests/telemetry_digest_latest.md",
+            )
             .expect("first dry-run");
         assert!(first.dry_run);
         assert!(!first.executed);
         assert!(!first.rate_limited);
 
         let second = seam
-            .sync_file(Path::new("/tmp/digest.md"), "gdrive:host-brain/digest.md")
+            .sync_file(
+                Path::new("/tmp/digest.md"),
+                "gdrive:brains/host/digests/telemetry_digest_latest.md",
+            )
             .expect("second rate-limited");
         assert!(second.rate_limited);
         assert!(!second.executed);

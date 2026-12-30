@@ -1,8 +1,8 @@
 # AGENTS.md — `github.com/fatb4f/kernel` Governance & Git/Drive Boundary
 
 ## 1. Source-of-Truth Invariants
-- **Git is the single source of truth** for `cue.mod/module.cue`, `kernel/`, `projections/host/`, `projections/gemini/`, `host-brain/plant_contract.cue`, `host-brain/workstation_blueprint.md`, `policy/kernel-policy.yaml`, `semconv/`, and `CONTRACTS.sha256`.
-- **Google Drive is strictly Drive-only** for `agy-brain/`, `gemini-brain/`, `references/` (large assimilated summaries), `host-brain/telemetry_digest_latest.md`, and private case files. Never commit Drive-only runtime logs, personal case files, or real Drive folder IDs to this public repository.
+- **Git is the single source of truth** for `cue.mod/module.cue`, `kernel/` (`contracts/`, `specs/`, `projections/{host,gemini}/`), `policy/kernel-policy.yaml`, `semconv/`, and `CONTRACTS.sha256`.
+- **Google Drive is strictly Drive-only** for `brains/` (`agy/`, `gemini/`, `kernel/`, `host/digests/telemetry_digest_latest.md`, `references/`) and `projects/` (private case files). Never commit Drive-only runtime logs, personal case files, or real Drive folder IDs to this public repository.
 - **One-way sync only (Git -> Drive):** Never edit `.cue` contracts or blueprints in Google Drive. Always edit in Git, run `just digest && just ci`, merge via PR, and mirror one-way with `just sync-drive && just verify-drive-parity`.
 
 ## 2. Toolchain & Validation Gate
@@ -10,7 +10,7 @@
 - Per-workspace `agy-admin` guard overlay (`.agents/agy-admin.cue`) is validated independently by `agy-admin policy check` (embedded CUE `v0.18.1`) and enforces `gdriveMode: "readonly-only"` post-cutover.
 - Always run `just ci` before committing or mirroring. It verifies:
   1. `cue fmt --check`
-  2. `cue vet -c ./kernel ./projections/host ./projections/gemini ./host-brain ./tests/fixtures/positive`
+  2. `cue vet -c ./kernel/contracts ./kernel/projections/host ./kernel/projections/gemini ./tests/fixtures/positive`
   3. `cue vet -c -d '#Policy' github.com/gemaraproj/gemara@v1 policy/kernel-policy.yaml`
   4. All adversarial fixtures in `tests/fixtures/negative/*.cue` fail closed
   5. `CONTRACTS.sha256` deterministic digest parity

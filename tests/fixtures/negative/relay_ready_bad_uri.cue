@@ -1,8 +1,8 @@
 package negative
 
-import "github.com/fatb4f/kernel/host-brain:plant"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
-invalid_relay_bad_uri: plant.#RelayReady & {
+invalid_relay_bad_uri: observerkernel.#RelayReady & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "file:///tmp/unsanitized_handoff.md" // MUST FAIL: only brain:// URIs allowed

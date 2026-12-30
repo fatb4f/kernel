@@ -1,8 +1,8 @@
 package negative
 
-import "github.com/fatb4f/kernel/host-brain:plant"
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
-invalid_relay_hop_exhausted: plant.#RelayDispatchGate & {
+invalid_relay_hop_exhausted: observerkernel.#RelayDispatchGate & {
 	schema_version:         "relay.v1"
 	old_pid:                424242
 	handoff_uri:            "brain://agy/c_example0001/handoff_20261229-1850.md"

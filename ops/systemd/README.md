@@ -1,6 +1,6 @@
 # Portable `systemd --user` Units (Pre-`observerd` Relay & Event-Driven Sync)
 
-These portable user units provide zero-polling local triggers (`inotify` via `.path`) and bounded stateless `agy` client rotation until Phase 2 `observerd` replaces the watcher and relay script while reusing [host-brain/relay_contract.cue](../../host-brain/relay_contract.cue) unchanged.
+These portable user units provide zero-polling local triggers (`inotify` via `.path`) and bounded stateless `agy` client rotation until Phase 2 `observerd` replaces the watcher and relay script while reusing [kernel/contracts/relay_contract.cue](../../kernel/contracts/relay_contract.cue) unchanged.
 
 ## Units
 

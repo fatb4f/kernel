@@ -418,7 +418,7 @@ impl Default for WeaverEngine {
 
 impl WeaverEngine {
     /// Create an engine pre-loaded with the host rules and synthetic hypotheses
-    /// defined in `projections/host/host_projection.cue`.
+    /// defined in `kernel/projections/host/host_projection.cue`.
     #[must_use]
     pub fn with_host_defaults(registry: SemConvRegistry) -> Self {
         let rules = default_host_rules();
@@ -708,7 +708,7 @@ fn attr_as_u64(event: &TelemetryEvent, key: &str) -> Option<u64> {
     }
 }
 
-/// Default host policy rules matching `projections/host/host_projection.cue`.
+/// Default host policy rules matching `kernel/projections/host/host_projection.cue`.
 #[must_use]
 pub fn default_host_rules() -> Vec<PolicyRule> {
     vec![
@@ -755,7 +755,7 @@ pub fn default_host_rules() -> Vec<PolicyRule> {
     ]
 }
 
-/// Default synthetic hypotheses matching `projections/host/host_projection.cue`.
+/// Default synthetic hypotheses matching `kernel/projections/host/host_projection.cue`.
 #[must_use]
 pub fn default_host_hypotheses() -> Vec<SyntheticHypothesis> {
     vec![

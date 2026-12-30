@@ -32,11 +32,11 @@ artifacts:
 
 # External Observer Adaptive Feedback Controller — Kernel Blueprint (v1.1.0-edge)
 
-The **External Observer Adaptive Feedback Controller** is a reusable, domain-agnostic control kernel designed to observe, validate, and safely guide complex multi-system plants—whether a local AI-assisted developer workstation (`projections/host`), a multi-venue hospitality operation (`projections/hospitality-ops-example`), or an evidence/records pipeline (`projections/case-ledger-example`).
+The **External Observer Adaptive Feedback Controller** is a reusable, domain-agnostic control kernel designed to observe, validate, and safely guide complex multi-system plants—whether a local AI-assisted developer workstation (`kernel/projections/host`), a multi-venue hospitality operation (`kernel/projections/hospitality-ops-example`), or an evidence/records pipeline (`kernel/projections/case-ledger-example`).
 
 ## 1. Core Architectural Thesis
 
-A reliable AI-assisted system separates **fast deterministic safety** from **slow semantic reasoning**. Every plant built on this kernel shares the same three-layer data plane and three-loop control plane, swapping only the domain-specific CUE contract pack (`projections/<domain>/`).
+A reliable AI-assisted system separates **fast deterministic safety** from **slow semantic reasoning**. Every plant built on this kernel shares the same three-layer data plane and three-loop control plane, swapping only the domain-specific CUE contract pack (`kernel/projections/<domain>/`).
 
 ## 2. Three-Layer Invariant Separation
 
@@ -80,23 +80,27 @@ Newly seeded rules or inferred schemas never enter enforcement directly:
 
 ## 7. Machine-Readable Ledger (`application/json` + SemConv + Weaver Jinja2 + CUE)
 
-- **Canonical Format (`application/json`):** Append-only thread snapshots (`summary_*.json`, `handoff_*.json`, `artifact_*.json`) conform to `kernel/brain_ledger_schema.cue` (`#BrainLedgerEntry`, `time.Time` timestamps), eliminating Google Docs MIME auto-conversion and frontmatter drift.
+- **Canonical Format (`application/json`):** Append-only thread snapshots (`summary_*.json`, `handoff_*.json`, `artifact_*.json`) conform to `kernel/contracts/brain_ledger_schema.cue` (`#BrainLedgerEntry`, `time.Time` timestamps), eliminating Google Docs MIME auto-conversion and frontmatter drift.
 - **SemConv + CUE Hybrid:** Telemetry and ledger attribute namespaces (`gemara.*`, `agy.*`, `brain.*`, `observer.*`, `cue.*`) are defined in OTel Weaver V2 YAML (`semconv/model/gemara_kernel.yaml`, `semconv/model/brain_ledger.yaml`) and validated structurally in CUE.
 - **On-Demand Markdown Rendering:** Markdown (`.md`) digests and GitHub Discussion/Issue bodies are pure derived views rendered on demand via Weaver Jinja2 templates (`cue.v1.RenderMarkdown` / `observerd render-md`) for NotebookLM (`<= 300` sources) and `go-github` feeds.
 
-## 8. Source-of-Truth, Storage & One-Way Drive Mirror Topology
+## 8. Source-of-Truth, Storage & One-Way Drive Mirror Topology (3-Pillar Layout)
 
-Git (`github.com/fatb4f/kernel`, protected by `gittuf` signed path policy over `kernel/` and `host-brain/`) is the canonical source of truth for executable `.cue` contracts, generic projections, workstation specs, `semconv/`, `policy/`, and `CONTRACTS.sha256`. Live Git code workspaces stay strictly on local POSIX disk (`codeWorkspaceFs: "local_posix"`, never `rclone` FUSE or `bisync`). Event-driven `systemd --user` `.path` / `rclone copy` mirroring pushes clean read-only plain-text copies one-way into Google Drive while leaving Drive-only folders untouched:
+Git (`github.com/fatb4f/kernel`, protected by `gittuf` signed path policy over `kernel/`, `cue.mod/`, and `CONTRACTS.sha256`) is the canonical source of truth for executable `.cue` contracts, generic projections, workstation specs, `semconv/`, `policy/`, and `CONTRACTS.sha256`. Live Git code workspaces stay strictly on local POSIX disk (`codeWorkspaceFs: "local_posix"`, never `rclone` FUSE or `bisync`). Event-driven `systemd --user` `.path` / `rclone copy` mirroring pushes clean read-only plain-text copies one-way into Google Drive `/kernel/` while leaving Drive-only pillars (`brains/`, `projects/`) untouched:
 
 ```text
 /External Observer Adaptive Feedback Controller/
-├── kernel/              # One-way Git -> Drive mirror (kernel_contract.cue, brain_ledger_schema.cue, blueprints)
-├── kernel-brain/        # Drive-only kernel discussion JSON threads (threads/<id>--<slug>/*.json -> go-github)
-├── projections/         # One-way Git -> Drive mirror (host/, gemini/; private projections stay in private repos)
-├── host-brain/          # Git -> Drive mirror for plant_contract.cue, relay_contract.cue & workstation_blueprint.md; Drive-only telemetry_digest_latest.md
-├── CONTRACTS.sha256     # One-way Git -> Drive SHA-256 digest manifest (SLSA-attested in CI)
-├── references/          # Drive-only assimilated ecosystem catalogs & platform guides
-├── agy-brain/           # Drive-only Antigravity (agy) thread snapshots & rolling_digest_latest.md
-├── gemini-brain/        # Drive-only Gemini thread JSON/MD snapshots & browser-export inbox
-└── Private Case Files/  # Drive-only sensitive human_only records (never committed to Git)
+├── kernel/                  # 100% one-way Git -> Drive mirror (read-only on Drive)
+│   ├── CONTRACTS.sha256     # Mirrored SHA-256 digest manifest (SLSA-attested in CI)
+│   ├── cue.mod/module.cue   # Unified CUE module definition
+│   ├── contracts/           # Core observerkernel CUE schemas (kernel, brain_ledger, daemon_consolidation, relay)
+│   ├── specs/               # Architecture blueprints & frozen wire protocols
+│   └── projections/         # Generic projections (host/, gemini/; private projections stay in private repos)
+├── brains/                  # Drive-only live agent memory, threads, inbox, digests & references (never Git)
+│   ├── gemini/              # Append-only Gemini thread JSON snapshots & inbox/processed
+│   ├── agy/                 # Antigravity (agy) thread snapshots & digests/rolling_digest_latest.md
+│   ├── kernel/              # Kernel discussion JSON threads (threads/<id>--<slug>/*.json -> go-github)
+│   ├── host/                # Live host telemetry digests (digests/telemetry_digest_latest.md)
+│   └── references/          # Assimilated ecosystem catalogs & platform guides (raw .md)
+└── projects/                # Drive-only sensitive human_only case workspaces (never committed to Git)
 ```

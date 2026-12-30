@@ -79,7 +79,7 @@ adherence:
       type: "Behavioral"
       mode: "Automated"
       required: true
-      description: "CUE edge validation (cue vet -c) across kernel, projections, host-brain, positive/negative fixtures, and this Gemara Layer 3 policy."
+      description: "CUE edge validation (cue vet -c) across kernel/contracts, kernel/projections, positive/negative fixtures, and this Gemara Layer 3 policy."
     - id: "EV-PRIVATEER-OSPS-01"
       type: "Behavioral"
       mode: "Automated"

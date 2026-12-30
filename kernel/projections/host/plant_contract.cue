@@ -1,4 +1,4 @@
-package plant
+package host
 
 #SliceName: =~"^app-[a-z0-9-]+\\.slice$"
 #SockPath:  =~"^/run/user/[0-9]+/.+\\.sock$"

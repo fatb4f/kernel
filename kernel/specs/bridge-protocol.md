@@ -8,7 +8,7 @@ This document freezes the cross-module wire contracts between the Rust `observer
   - `stdio` (default when supervised by `observerd-guard`): one compact JSON object per newline (`\n`) on stdin/stdout; diagnostics strictly on stderr.
   - Unix Domain Socket (optional): `--transport uds --socket $XDG_RUNTIME_DIR/agy-cue-bridge.sock` with strict `0600` file permissions.
 - **Hard Latency & Fail-Closed Invariant:**
-  - Every request is evaluated under `eval_timeout_ms <= 150` (`host-brain/plant_contract.cue`).
+  - Every request is evaluated under `eval_timeout_ms <= 150` (`kernel/projections/host/plant_contract.cue`).
   - Any timeout `> 150ms`, EOF, malformed JSON, JSON-RPC error, or non-zero child exit MUST be coerced by `observerd-guard` into `verdict: "deny"` with `gemara.enforcement.action = "deny"`.
 
 ### Request / Response Envelope (JSON-RPC 2.0)
@@ -44,8 +44,8 @@ This document freezes the cross-module wire contracts between the Rust `observer
   }
   ```
 - **Evaluation Rules:**
-  - When `fsm == "relay_dispatch"`, unify `telemetry_snapshot` strictly against `plant.#RelayDispatchGate` (`host-brain/relay_contract.cue`).
-  - When `fsm == "worker_watchdog"`, enforce `host-brain/plant_contract.cue` bounds (`turns <= 25`, `respawns <= 2`, `eval_timeout_ms <= 150`, `capture_raw_prompts == false`).
+  - When `fsm == "relay_dispatch"`, unify `telemetry_snapshot` strictly against `observerkernel.#RelayDispatchGate` (`kernel/contracts/relay_contract.cue`).
+  - When `fsm == "worker_watchdog"`, enforce `kernel/projections/host/plant_contract.cue` bounds (`turns <= 25`, `respawns <= 2`, `eval_timeout_ms <= 150`, `capture_raw_prompts == false`).
   - When `fsm == "pre_tool_guard"`, reject destructive git/fs actions or raw secret/prompt exfiltration; require explicit approval for `control_gated` actions.
   - Unknown `fsm` or evaluation error MUST fail closed (`verdict: "deny"`).
 - **Result:**
@@ -64,7 +64,7 @@ This document freezes the cross-module wire contracts between the Rust `observer
     }
   }
   ```
-  *(Invariant from `plant.#CueBridgeVerdict`: when `verdict == "allow"`, `violations` MUST be `[]`.)*
+  *(Invariant from `host.#CueBridgeVerdict`: when `verdict == "allow"`, `violations` MUST be `[]`.)*
 
 #### 1.3 `cue.v1.EvalPromotion`
 - **Params:**
@@ -81,7 +81,7 @@ This document freezes the cross-module wire contracts between the Rust `observer
   }
   ```
 - **Evaluation Rules:**
-  - Unifies strictly against `observerkernel.#ShadowPromotionGate` (`kernel/kernel_contract.cue`): `minSoakSamples >= 100`, `observedSamples >= minSoakSamples`, `realTrafficFalsePos == 0`, `hypothesesRun >= 1`, `hypothesesMatched == hypothesesRun`, `syntheticLeakedToProd == 0`.
+  - Unifies strictly against `observerkernel.#ShadowPromotionGate` (`kernel/contracts/kernel_contract.cue`): `minSoakSamples >= 100`, `observedSamples >= minSoakSamples`, `realTrafficFalsePos == 0`, `hypothesesRun >= 1`, `hypothesesMatched == hypothesesRun`, `syntheticLeakedToProd == 0`.
 - **Result:**
   ```json
   {
