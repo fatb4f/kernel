@@ -31,9 +31,9 @@ relay-smoke:
 # Full offline CI parity gate
 ci: vet lint-scripts relay-smoke
 
-# Run Go agy-cue-bridge vet and race-enabled unit tests
+# Run Go agy-cue-bridge vet, race-enabled unit tests, and build all binaries
 test-bridge:
-    cd agy-cue-bridge && go vet ./... && go test -race -count=1 ./...
+    cd agy-cue-bridge && go vet ./... && go test -race -count=1 ./... && go build ./...
 
 # Run Rust observerd format, strict clippy, and unit/integration tests
 test-observerd:

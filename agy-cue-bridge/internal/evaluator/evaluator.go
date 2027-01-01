@@ -133,6 +133,11 @@ type Evaluator struct {
 	shadowPromoGate   cue.Value
 	a2uiRPCBinding    cue.Value
 	watchdogSchema    cue.Value
+	crossBrainTurn    cue.Value
+	brainLedgerEntry  cue.Value
+	workspaceBinding  cue.Value
+	kernelBusFilename cue.Value
+	kernelBusPolicy   cue.Value
 
 	redactedKeys     map[string]struct{}
 	controlGatedRPCs map[string]struct{}
@@ -209,6 +214,26 @@ func New(cfg Config) (*Evaluator, error) {
 	if err := checkDefinitionValue("observerkernel.#A2UIRpcBinding", a2uiRPCBinding); err != nil {
 		return nil, err
 	}
+	crossBrainTurn := kernelVal.LookupPath(cue.ParsePath("#CrossBrainTurn"))
+	if err := checkDefinitionValue("observerkernel.#CrossBrainTurn", crossBrainTurn); err != nil {
+		return nil, err
+	}
+	brainLedgerEntry := kernelVal.LookupPath(cue.ParsePath("#BrainLedgerEntry"))
+	if err := checkDefinitionValue("observerkernel.#BrainLedgerEntry", brainLedgerEntry); err != nil {
+		return nil, err
+	}
+	workspaceBinding := kernelVal.LookupPath(cue.ParsePath("#WorkspaceBinding"))
+	if err := checkDefinitionValue("observerkernel.#WorkspaceBinding", workspaceBinding); err != nil {
+		return nil, err
+	}
+	kernelBusFilename := kernelVal.LookupPath(cue.ParsePath("#KernelBusFilename"))
+	if err := checkDefinitionValue("observerkernel.#KernelBusFilename", kernelBusFilename); err != nil {
+		return nil, err
+	}
+	kernelBusPolicy := kernelVal.LookupPath(cue.ParsePath("#KernelBusAppendPolicy"))
+	if err := checkDefinitionValue("observerkernel.#KernelBusAppendPolicy", kernelBusPolicy); err != nil {
+		return nil, err
+	}
 
 	watchdogSchema, err := buildWatchdogSchema(cueCtx, hostProjVal)
 	if err != nil {
@@ -234,6 +259,11 @@ func New(cfg Config) (*Evaluator, error) {
 		shadowPromoGate:   shadowPromoGate,
 		a2uiRPCBinding:    a2uiRPCBinding,
 		watchdogSchema:    watchdogSchema,
+		crossBrainTurn:    crossBrainTurn,
+		brainLedgerEntry:  brainLedgerEntry,
+		workspaceBinding:  workspaceBinding,
+		kernelBusFilename: kernelBusFilename,
+		kernelBusPolicy:   kernelBusPolicy,
 		redactedKeys:      redactedKeys,
 		controlGatedRPCs:  controlGatedRPCs,
 	}, nil

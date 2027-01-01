@@ -35,6 +35,7 @@ jobs:
           go vet ./...
           go test -race -count=1 -v ./...
           go build -o "$RUNNER_TEMP/agy-cue-bridge" ./cmd/agy-cue-bridge
+          go build -o "$RUNNER_TEMP/brain-push" ./cmd/brain-push
 
   rust-observerd-ci:
     name: Rust observerd CI & Cross-Binary E2E
