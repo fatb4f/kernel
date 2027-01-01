@@ -39,9 +39,9 @@ This directory houses the **OpenTelemetry Weaver V2** (`definition_manifest/2.0`
 | `observerd.redact.quarantine_drops` | `counter` | `{span}` | `agy.synthetic.hypothesis`, `gemara.enforcement.action`, `telemetry.source` (recommended: `agy.hypothesis.id`) | Tracks synthetic hypothesis spans dropped at the `observerd-redact` quarantine sink (`syntheticLeakedToProd == 0`). |
 | `observerd.weaver.shadow_soak_samples` | `counter` | `{sample}` | `observerd.rule.id`, `observerd.rule.mode`, `gemara.evaluation.result`, `telemetry.source` (recommended: `gemara.control.id`) | Tracks non-synthetic live telemetry observations accumulated toward `#ShadowPromotionGate` (`>= 100` soak samples). |
 
-## 3. Brain Ledger Semantic Conventions (`semconv/model/brain_ledger.yaml`)
+## 3. Brain Ledger & Workspace Binding Semantic Conventions (`semconv/model/brain_ledger.yaml`)
 
-Aligned 1-to-1 with `kernel/brain_ledger_schema.cue` (`v1.1.0-edge`), defining bounded enums and strings for `brain.namespace`, `brain.project`, `brain.thread.id`, `brain.slug`, `brain.category`, `brain.status`, `brain.target`, `observer.domain`, `cue.contract_rev`, `brain.schema_version` (`brain.v1`), and `brain.github.kind` (`discussion`, `issue`, `rfc`).
+Aligned 1-to-1 with `kernel/contracts/brain_ledger_schema.cue` and `kernel/contracts/workspace_binding_schema.cue` (`v1.1.0-edge`), defining bounded enums and strings for `brain.namespace`, `brain.project`, `brain.thread.id`, `brain.slug`, `brain.category`, `brain.status`, `brain.target`, `observer.domain`, `cue.contract_rev`, `brain.schema_version` (`brain.v1`, `brain.workspace.v1`, `brain.workspace_manifest.v1`), `brain.author` (`gemini`, `agy`, `host`, `human`), `review.turn_kind` (`proposal`, `review`, `rebuttal`, `decision`, `summary`), `review.verdict` (`approve`, `converged`, `needs_revision`, `block`, `abstain`), `review.round` (`int`, `1..2`), `agy.surface` (`cli`, `ide`, `desktop`, `web`, `cloud`), and `brain.github.kind` (`discussion`, `issue`, `rfc`).
 
 ## 4. Fail-Closed Rego Policies (`semconv/policies/kernel_invariants.rego`)
 

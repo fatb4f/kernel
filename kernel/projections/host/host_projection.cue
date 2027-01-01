@@ -311,6 +311,7 @@ host_projection: observerkernel.#ObserverKernel & {
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/kernel_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/specs/kernel_blueprint.md",
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/brain_ledger_schema.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/workspace_binding_schema.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/relay_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection_blueprint.md",
