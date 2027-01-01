@@ -51,6 +51,32 @@ valid_workspace_bindings_manifest: observerkernel.#WorkspaceBindingsManifest & {
 	bindings: [valid_workspace_binding]
 }
 
+valid_workspace_binding_research: observerkernel.#WorkspaceBinding & {
+	schema_version: "brain.workspace.v1"
+	project:        "example-research"
+	title:          "Example Research Workspace Binding"
+	category:       "research"
+	status:         "active"
+	created_at:     "2026-12-31T16:00:00-05:00"
+	updated_at:     "2027-01-01T14:15:00-05:00"
+	layout_note:    "Drive-only research workspace; thread snapshots live under /brains/gemini/threads/."
+	artifacts: [
+		"research_notes.md",
+		"project_index.json",
+	]
+	refs: [
+		{
+			uri:  "brain://gemini/c_example0003/summary_20261231-1600.json"
+			rel:  "tracks"
+			note: "Initial research snapshot"
+		},
+	]
+	semconv_attrs: {
+		"brain.namespace": "gemini"
+		"brain.project":   "example-research"
+	}
+}
+
 valid_cross_brain_turn_agy: observerkernel.#CrossBrainTurn & {
 	schema_version: "brain.v1"
 	brain:          "kernel"

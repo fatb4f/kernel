@@ -43,18 +43,20 @@ import "time"
 
 // Canonical project-to-repo/shared-brain binding record stored at /projects/<slug>/project_index.json.
 #WorkspaceBinding: {
-	schema_version:   "brain.workspace.v1"
-	project:          string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
-	title:            string
-	category:         #BrainCategory
-	status:           #BrainStatus
-	created_at?:      time.Time
-	updated_at:       time.Time
-	shared_brain_uri: string & =~"^brain://kernel/[A-Za-z0-9._/:-]+$"
-	repos:            [...#RepoBinding]
-	topology?:        #SessionizerTopology
-	surfaces?:        [...#AgySurface]
-	refs?:            [...#WorkspaceRef]
+	schema_version:    "brain.workspace.v1"
+	project:           string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
+	title:             string
+	category:          #BrainCategory
+	status:            #BrainStatus
+	created_at?:       time.Time
+	updated_at:        time.Time
+	shared_brain_uri?: string & =~"^brain://kernel/[A-Za-z0-9._/:-]+$"
+	repos:             *[] | [...#RepoBinding]
+	layout_note?:      string
+	artifacts?:        [...string]
+	topology?:         #SessionizerTopology
+	surfaces?:         [...#AgySurface]
+	refs?:             [...#WorkspaceRef]
 
 	// Optional SemConv-aligned governance attributes
 	semconv_attrs?: {
