@@ -228,7 +228,7 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			{
 				name:    "ledger.kernel_discussion.sync"
 				kind:    "control_gated"
-				target:  "brains/kernel/threads/summary_*.json"
+				target:  "brains/kernel/threads/{artifact,summary}_*.json"
 				confirm: true
 			},
 		]
@@ -245,6 +245,7 @@ gemini_customize_labs_projection: observerkernel.#ObserverKernel & {
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/kernel_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/daemon_consolidation_contract.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/contracts/brain_ledger_schema.cue",
+			"/External Observer Adaptive Feedback Controller/kernel/contracts/workspace_binding_schema.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/projections/host/host_projection.cue",
 			"/External Observer Adaptive Feedback Controller/kernel/projections/gemini/gemini_projection.cue",
 			"/External Observer Adaptive Feedback Controller/brains/agy/digests/rolling_digest_latest.md",

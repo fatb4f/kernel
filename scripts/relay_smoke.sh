@@ -128,11 +128,11 @@ HOLDER_PID=""
 bash scripts/agy_relay.sh dispatch
 [ "$(find "${AGY_RELAY_STATE_DIR}/processed" -name '*.json' | wc -l)" -eq 4 ]
 
-echo "==> [7/7] SessionStart intake hook emits strict protojson (.json + legacy .md)"
+echo "==> [7/7] SessionStart intake hook emits strict protojson (gemini legacy + kernel bus .json)"
 out_offline="$(printf '{}' | AGY_INTAKE_DRY_RUN=1 bash scripts/agy_session_start_intake.sh)"
 [ "$out_offline" = "{}" ]
-printf 'c_example0001--kernel-handoff-smoke/handoff_20261229-1900.json\nc_example0001--kernel-handoff-smoke/handoff_20261229-1630.md\n' > "${AGY_RELAY_STATE_DIR}/session_intake_cache.txt"
+printf 'c_example0001--kernel-handoff-smoke/handoff_20261229-1900.json\nc_example0001--kernel-handoff-smoke/handoff_20261229-1630.md\nkernel|c_example0002--canonical-agy-workspace-shared-brain/artifact_20270101-124026_agy_proposal.json\n' > "${AGY_RELAY_STATE_DIR}/session_intake_cache.txt"
 out_cached="$(printf '{}' | AGY_INTAKE_TTL_SEC=3600 bash scripts/agy_session_start_intake.sh)"
-printf '%s\n' "$out_cached" | jq -e '.injectSteps[0].systemMessage.systemMessage | contains("brain://gemini/c_example0001/handoff_20261229-1900.json") and contains("brain://gemini/c_example0001/handoff_20261229-1630.md")' >/dev/null
+printf '%s\n' "$out_cached" | jq -e '.injectSteps[0].systemMessage.systemMessage | contains("brain://gemini/c_example0001/handoff_20261229-1900.json") and contains("brain://gemini/c_example0001/handoff_20261229-1630.md") and contains("brain://kernel/c_example0002/artifact_20270101-124026_agy_proposal.json")' >/dev/null
 
 echo "ALL RELAY SMOKE TESTS PASSED"

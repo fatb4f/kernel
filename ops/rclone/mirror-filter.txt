@@ -4,6 +4,7 @@
 # Drive-only pillars (brains/, projects/) are never touched by rclone.
 + /contracts/kernel_contract.cue
 + /contracts/brain_ledger_schema.cue
++ /contracts/workspace_binding_schema.cue
 + /contracts/daemon_consolidation_contract.cue
 + /contracts/relay_contract.cue
 + /specs/kernel_blueprint.md

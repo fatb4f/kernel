@@ -147,11 +147,129 @@ attributes:
       members:
         - id: brain_v1
           value: brain.v1
-          brief: Canonical v1 JSON brain ledger schema defined in kernel/brain_ledger_schema.cue.
+          brief: Canonical v1 JSON brain ledger schema defined in kernel/contracts/brain_ledger_schema.cue.
           stability: development
-    brief: "Schema version discriminator matching #BrainLedgerEntry.schema_version."
+        - id: brain_workspace_v1
+          value: brain.workspace.v1
+          brief: Canonical workspace-to-repo/shared-brain binding schema defined in kernel/contracts/workspace_binding_schema.cue.
+          stability: development
+        - id: brain_workspace_manifest_v1
+          value: brain.workspace_manifest.v1
+          brief: Runtime overlay manifest schema for ~/.config/workspace-bindings.json defined in kernel/contracts/workspace_binding_schema.cue.
+          stability: development
+    brief: "Schema version discriminator matching #BrainLedgerEntry, #WorkspaceBinding, or #WorkspaceBindingsManifest."
     stability: development
-    examples: ["brain.v1"]
+    examples: ["brain.v1", "brain.workspace.v1", "brain.workspace_manifest.v1"]
+
+  - key: brain.author
+    type:
+      members:
+        - id: gemini
+          value: gemini
+          brief: Cloud Gemini outer semantic observer author.
+          stability: development
+        - id: agy
+          value: agy
+          brief: Local or cloud Antigravity agent author.
+          stability: development
+        - id: host
+          value: host
+          brief: Local Linux host automation/daemon author.
+          stability: development
+        - id: human
+          value: human
+          brief: Human arbiter author.
+          stability: development
+    brief: Author identity for an immutable cross-brain turn matching observerkernel.#BrainAuthor.
+    stability: development
+    examples: ["agy", "gemini", "host", "human"]
+
+  - key: review.turn_kind
+    type:
+      members:
+        - id: proposal
+          value: proposal
+          brief: Proposed design or implementation plan turn.
+          stability: development
+        - id: review
+          value: review
+          brief: Technical review turn evaluating a proposal or live repo state.
+          stability: development
+        - id: rebuttal
+          value: rebuttal
+          brief: Follow-up counter-proposal or clarification turn.
+          stability: development
+        - id: decision
+          value: decision
+          brief: Convergence or arbiter decision turn.
+          stability: development
+        - id: summary
+          value: summary
+          brief: Consolidated summary turn.
+          stability: development
+    brief: Cross-brain turn kind matching observerkernel.#TurnKind.
+    stability: development
+    examples: ["proposal", "review", "decision"]
+
+  - key: review.verdict
+    type:
+      members:
+        - id: approve
+          value: approve
+          brief: Turn approves proceeding as proposed.
+          stability: development
+        - id: converged
+          value: converged
+          brief: Turn records multi-brain convergence on findings and direction.
+          stability: development
+        - id: needs_revision
+          value: needs_revision
+          brief: Turn requests revisions before convergence.
+          stability: development
+        - id: block
+          value: block
+          brief: Turn blocks progression due to unresolved blocking findings.
+          stability: development
+        - id: abstain
+          value: abstain
+          brief: Turn records no binding approval or block verdict.
+          stability: development
+    brief: Cross-brain review verdict matching observerkernel.#ReviewVerdict.
+    stability: development
+    examples: ["approve", "converged", "needs_revision", "block"]
+
+  - key: review.round
+    type: int
+    brief: "Cross-brain review round number (bounded to 1..2 by #ConvergenceGate)."
+    stability: development
+    examples: [1, 2]
+
+  - key: agy.surface
+    type:
+      members:
+        - id: cli
+          value: cli
+          brief: Antigravity CLI surface.
+          stability: development
+        - id: ide
+          value: ide
+          brief: Antigravity IDE extension surface.
+          stability: development
+        - id: desktop
+          value: desktop
+          brief: Antigravity desktop app surface.
+          stability: development
+        - id: web
+          value: web
+          brief: Antigravity web surface.
+          stability: development
+        - id: cloud
+          value: cloud
+          brief: Ephemeral Antigravity cloud VM surface.
+          stability: development
+    brief: Antigravity surface originating the turn or binding matching observerkernel.#AgySurface.
+    stability: development
+    examples: ["cli", "ide", "cloud"]
 
   - key: brain.github.kind
     type:

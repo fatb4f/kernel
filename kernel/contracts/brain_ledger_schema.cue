@@ -76,3 +76,78 @@ import "time"
 	redact_keys:      #DefaultRedactedKeys
 	max_sources?:     int & <=300
 }
+
+// Shared kernel-brain cross-agent bus turn primitives (Pattern 1: append-only /brains/kernel/threads/)
+#BrainAuthor: "gemini" | "agy" | "host" | "human"
+
+#TurnKind: "proposal" | "review" | "rebuttal" | "decision" | "summary"
+
+#ReviewVerdict: "approve" | "converged" | "needs_revision" | "block" | "abstain"
+
+#AlignedVerdict: "approve" | "converged"
+
+// Collision-free immutable turn filename inside /brains/kernel/threads/<topic_id>--<slug>/
+// Supports 4-digit HHMM (legacy/compat) and 6-digit HHMMSS with optional short collision suffix.
+#KernelBusFilename: string & =~"^artifact_[0-9]{8}-[0-9]{4}([0-9]{2})?_(gemini|agy|host|human)_(proposal|review|rebuttal|decision|summary)(_[a-z0-9-]+)?\\.json$"
+
+// Strict refinement over #BrainLedgerEntry storing turn metadata in semconv_attrs for 100% brain.v1 compatibility.
+#CrossBrainTurn: #BrainLedgerEntry & {
+	schema_version: "brain.v1"
+	brain:          "kernel"
+	thread_id:      string & =~"^[A-Za-z0-9_-]{4,128}$"
+	artifacts:      [#KernelBusFilename, ...string]
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.author":     #BrainAuthor
+		"review.turn_kind": #TurnKind
+		"review.verdict":   #ReviewVerdict
+		"review.round":     int & >=1 & <=2 // Hard BIBO damping bound: max 2 automated ping-pong rounds
+		"agy.surface"?:     #AgySurface
+		"contract.digest"?: string & =~"^[0-9a-f]{64}$"
+		[string]:           string | int | float | bool
+	}
+	if semconv_attrs["brain.author"] == "agy" {
+		semconv_attrs: "agy.surface": #AgySurface
+	}
+}
+
+// Convergence & human arbiter gate preventing inter-agent oscillation.
+// Treats any combination of #AlignedVerdict ("approve" | "converged") from both brains as aligned.
+#ConvergenceGate: {
+	topic_id:               string & =~"^[A-Za-z0-9_-]{4,128}$"
+	round:                  int & >=1 & <=2
+	gemini_verdict:         #ReviewVerdict
+	agy_verdict:            #ReviewVerdict
+	verdicts_aligned:       bool
+	status:                 #BrainStatus
+	target_brain:           #BrainTarget
+	requires_human_arbiter: bool
+
+	if (gemini_verdict == "approve" || gemini_verdict == "converged") && (agy_verdict == "approve" || agy_verdict == "converged") {
+		verdicts_aligned:       true
+		requires_human_arbiter: true // Human still confirms Git PR / external mutation
+	}
+
+	// Hard damping: if brains have not both reached #AlignedVerdict at round 2, halt automated ping-pong and escalate.
+	if round == 2 && !((gemini_verdict == "approve" || gemini_verdict == "converged") && (agy_verdict == "approve" || agy_verdict == "converged")) {
+		verdicts_aligned:       false
+		status:                 "blocked"
+		target_brain:           "none"
+		requires_human_arbiter: true
+	}
+}
+
+// Single-writer isolation and transport seam policy for the shared kernel discussion bus.
+#KernelBusAppendPolicy: {
+	shared_append_only_dir: "/External Observer Adaptive Feedback Controller/brains/kernel/threads"
+	single_writer_dirs: {
+		gemini: "/External Observer Adaptive Feedback Controller/brains/gemini/threads"
+		agy:    "/External Observer Adaptive Feedback Controller/brains/agy/threads"
+	}
+	overwrite_peer_files: false
+	mutate_kernel_mirror: false
+	host_agy_transport:   "rate_limited_rclone_copy"
+	cloud_agy_transport:  *"gdrive_cli" | "rate_limited_rclone_copy"
+	gemini_transport:     "google_drive_api_json"
+	canonical_mime:       "application/json"
+}

@@ -28,6 +28,7 @@ artifacts:
   - "kernel_contract.cue"
   - "kernel_blueprint.md"
   - "brain_ledger_schema.cue"
+  - "workspace_binding_schema.cue"
 ---
 
 # External Observer Adaptive Feedback Controller — Kernel Blueprint (v1.1.0-edge)
@@ -81,7 +82,9 @@ Newly seeded rules or inferred schemas never enter enforcement directly:
 ## 7. Machine-Readable Ledger (`application/json` + SemConv + Weaver Jinja2 + CUE)
 
 - **Canonical Format (`application/json`):** Append-only thread snapshots (`summary_*.json`, `handoff_*.json`, `artifact_*.json`) conform to `kernel/contracts/brain_ledger_schema.cue` (`#BrainLedgerEntry`, `time.Time` timestamps), eliminating Google Docs MIME auto-conversion and frontmatter drift.
-- **SemConv + CUE Hybrid:** Telemetry and ledger attribute namespaces (`gemara.*`, `agy.*`, `brain.*`, `observer.*`, `cue.*`) are defined in OTel Weaver V2 YAML (`semconv/model/gemara_kernel.yaml`, `semconv/model/brain_ledger.yaml`) and validated structurally in CUE.
+- **Shared Kernel-Brain Bus (`#CrossBrainTurn`):** Immutable cross-agent review turns appended to `/brains/kernel/threads/<thread_id>--<slug>/` use `artifact_<YYYYMMDD-HHMMSS>_<author>_<kind>.json` (backward-compatible with 4-digit `HHMM` and optional collision suffix), strictly refining `#BrainLedgerEntry.semconv_attrs` with a 2-round `#ConvergenceGate` (`"approve" | "converged"` alignment) and single-writer `#KernelBusAppendPolicy`.
+- **Workspace Binding Schema (`#WorkspaceBinding`):** Project-to-repo/shared-brain binding records under `/projects/<slug>/project_index.json` use `schema_version: "brain.workspace.v1"` (defined in `kernel/contracts/workspace_binding_schema.cue`), avoiding collision with `brain.v1`. The optional runtime overlay `~/.config/workspace-bindings.json` (`brain.workspace_manifest.v1`) binds `~/src/<repo>` POSIX Git roots logically to a dedicated non-Git ledger stage (`~/.local/share/external-observer/ledger`, `symlink_repos: false`).
+- **SemConv + CUE Hybrid:** Telemetry and ledger attribute namespaces (`gemara.*`, `agy.*`, `brain.*`, `review.*`, `observer.*`, `cue.*`) are defined in OTel Weaver V2 YAML (`semconv/model/gemara_kernel.yaml`, `semconv/model/brain_ledger.yaml`) and validated structurally in CUE.
 - **On-Demand Markdown Rendering:** Markdown (`.md`) digests and GitHub Discussion/Issue bodies are pure derived views rendered on demand via Weaver Jinja2 templates (`cue.v1.RenderMarkdown` / `observerd render-md`) for NotebookLM (`<= 300` sources) and `go-github` feeds.
 
 ## 8. Source-of-Truth, Storage & One-Way Drive Mirror Topology (3-Pillar Layout)
@@ -93,7 +96,7 @@ Git (`github.com/fatb4f/kernel`, protected by `gittuf` signed path policy over `
 ├── kernel/                  # 100% one-way Git -> Drive mirror (read-only on Drive)
 │   ├── CONTRACTS.sha256     # Mirrored SHA-256 digest manifest (SLSA-attested in CI)
 │   ├── cue.mod/module.cue   # Unified CUE module definition
-│   ├── contracts/           # Core observerkernel CUE schemas (kernel, brain_ledger, daemon_consolidation, relay)
+│   ├── contracts/           # Core observerkernel CUE schemas (kernel, brain_ledger, workspace_binding, daemon_consolidation, relay)
 │   ├── specs/               # Architecture blueprints & frozen wire protocols
 │   └── projections/         # Generic projections (host/, gemini/; private projections stay in private repos)
 ├── brains/                  # Drive-only live agent memory, threads, inbox, digests & references (never Git)

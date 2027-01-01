@@ -1,0 +1,130 @@
+package positive
+
+import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
+
+valid_workspace_binding: observerkernel.#WorkspaceBinding & {
+	schema_version:   "brain.workspace.v1"
+	project:          "example-workspace"
+	title:            "Example Observer Workspace Binding"
+	category:         "engineering"
+	status:           "active"
+	created_at:       "2026-12-31T17:08:53-05:00"
+	updated_at:       "2027-01-01T12:40:26-05:00"
+	shared_brain_uri: "brain://kernel/c_example0002"
+	repos: [
+		{
+			path:           "src/kernel"
+			remote:         "example-org/kernel"
+			role:           "contracts-source-of-truth"
+			id:             "kernel"
+			default_branch: "main"
+		},
+		{
+			path:   "~/src/dotfiles"
+			remote: "example-org/dotfiles"
+			role:   "example-bound-repo"
+		},
+	]
+	topology: {}
+	surfaces: ["cli", "ide", "cloud"]
+	refs: [
+		{
+			uri:  "brain://kernel/c_example0002/summary_20261231-1708.json"
+			rel:  "tracks"
+			note: "Canonical workspace topology and shared kernel bus binding"
+		},
+	]
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.project":    "example-workspace"
+		"agy.surface":      "cli"
+		"cue.contract_rev": "1.1.0-edge"
+	}
+}
+
+valid_workspace_bindings_manifest: observerkernel.#WorkspaceBindingsManifest & {
+	schema_version: "brain.workspace_manifest.v1"
+	updated_at:     "2027-01-01T12:40:26-05:00"
+	topology: {
+		ledger_stage_root: "~/work/external-observer/ledger"
+	}
+	bindings: [valid_workspace_binding]
+}
+
+valid_cross_brain_turn_agy: observerkernel.#CrossBrainTurn & {
+	schema_version: "brain.v1"
+	brain:          "kernel"
+	thread_id:      "c_example0002"
+	slug:           "example-workspace-shared-brain"
+	title:          "AGY Round-2 Proposal"
+	project:        "example-workspace"
+	category:       "engineering"
+	status:         "handoff"
+	updated_at:     "2027-01-01T12:40:26-05:00"
+	target_brain:   "both"
+	refs:           []
+	artifacts:      ["artifact_20270101-124026_agy_proposal.json"]
+	body: {
+		context_and_goal:      "Propose workspace binding and shared kernel bus contracts."
+		decisions_and_outputs: ["Promote #WorkspaceBinding and #CrossBrainTurn."]
+		next_actions:          ["Await human approval."]
+	}
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.project":    "example-workspace"
+		"brain.author":     "agy"
+		"review.turn_kind": "proposal"
+		"review.verdict":   "approve"
+		"review.round":     2
+		"agy.surface":      "cli"
+		"contract.digest":  "0000000000000000000000000000000000000000000000000000000000000000"
+		"cue.contract_rev": "1.1.0-edge"
+	}
+}
+
+valid_cross_brain_turn_gemini: observerkernel.#CrossBrainTurn & {
+	schema_version: "brain.v1"
+	brain:          "kernel"
+	thread_id:      "c_example0002"
+	slug:           "example-workspace-shared-brain"
+	title:          "Gemini Round-2 Convergence Decision"
+	project:        "example-workspace"
+	category:       "engineering"
+	status:         "handoff"
+	updated_at:     "2027-01-01T12:34:54-05:00"
+	target_brain:   "agy"
+	refs:           []
+	artifacts:      ["artifact_20270101-123454_gemini_decision.json"]
+	body: {
+		context_and_goal:      "Converge on Round-1 review findings."
+		decisions_and_outputs: ["Accept all findings."]
+		next_actions:          ["Proceed with worktree PRs."]
+	}
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.project":    "example-workspace"
+		"brain.author":     "gemini"
+		"review.turn_kind": "decision"
+		"review.verdict":   "converged"
+		"review.round":     2
+		"cue.contract_rev": "1.1.0-edge"
+	}
+}
+
+valid_convergence_gate_converged: observerkernel.#ConvergenceGate & {
+	topic_id:       "c_example0002"
+	round:          2
+	gemini_verdict: "converged"
+	agy_verdict:    "approve"
+	status:         "handoff"
+	target_brain:   "agy"
+}
+
+valid_convergence_gate_round2_blocked: observerkernel.#ConvergenceGate & {
+	topic_id:       "c_example0002"
+	round:          2
+	gemini_verdict: "needs_revision"
+	agy_verdict:    "approve"
+}
+
+valid_kernel_bus_append_policy: observerkernel.#KernelBusAppendPolicy & {}

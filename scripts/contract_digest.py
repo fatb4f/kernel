@@ -14,6 +14,7 @@ CANONICAL_FILES = [
     "kernel/contracts/daemon_consolidation_contract.cue",
     "kernel/contracts/kernel_contract.cue",
     "kernel/contracts/relay_contract.cue",
+    "kernel/contracts/workspace_binding_schema.cue",
     "kernel/projections/gemini/gemini_projection.cue",
     "kernel/projections/gemini/gemini_projection_blueprint.md",
     "kernel/projections/host/host_projection.cue",
