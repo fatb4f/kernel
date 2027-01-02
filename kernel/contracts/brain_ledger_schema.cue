@@ -1,5 +1,5 @@
 // External Observer Adaptive Feedback Controller — Canonical Machine-Readable Brain Ledger Schema
-// Toolchain target: cue edge (cuelang.org/go@master, language v0.19.0)
+// Toolchain target: cue edge (cuelang.org/go@v0.19.0-0.dev.0.20261225232148-95018159ac01, language v0.19.0)
 // Version: 1.2.0-edge
 // SemConv Alignment: Attribute keys mirror OTel Weaver V2 SemConv registry (semconv/model/brain_ledger.yaml)
 package observerkernel

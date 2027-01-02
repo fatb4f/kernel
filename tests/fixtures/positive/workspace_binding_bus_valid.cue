@@ -267,9 +267,15 @@ valid_workspace_binding_tier2: observerkernel.#WorkspaceBinding & {
 	updated_at:       "2027-01-01T23:40:00-05:00"
 	repos: [
 		{
-			path:   "src/example-control-plane"
-			remote: "example-org/example-control-plane"
-			role:   "control-plane"
+			path:            "src/example-control-plane"
+			remote:          "example-org/example-control-plane"
+			role:            "control-plane"
+			mcp_allowlisted: true
+		},
+		{
+			path:   "src/example-companion"
+			remote: "example-org/example-companion"
+			role:   "companion-tooling"
 		},
 	]
 	artifacts: ["project_index.json"]
