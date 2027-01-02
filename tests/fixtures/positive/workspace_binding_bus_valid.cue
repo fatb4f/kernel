@@ -196,23 +196,30 @@ valid_cross_brain_turn_cycle2: observerkernel.#CrossBrainTurn & {
 	status:         "handoff"
 	updated_at:     "2027-01-01T15:31:00-05:00"
 	target_brain:   "gemini"
-	refs:           []
-	artifacts:      ["artifact_20270101-153100_agy_proposal.json"]
+	refs: [
+		{
+			uri:  "brain://kernel/c_example0002/artifact_20270101-123454_gemini_decision.json"
+			rel:  "continues"
+			note: "Human arbiter closed cycle 1 before starting cycle 2."
+		},
+	]
+	artifacts: ["artifact_20270101-153100_agy_proposal.json"]
 	body: {
 		context_and_goal:      "Start cycle 2 after human arbiter closed cycle 1."
 		decisions_and_outputs: ["Open cycle-2 review."]
 		next_actions:          ["Await peer review."]
 	}
 	semconv_attrs: {
-		"brain.namespace":  "kernel"
-		"brain.project":    "example-workspace"
-		"brain.author":     "agy"
-		"review.turn_kind": "proposal"
-		"review.verdict":   "approve"
-		"review.round":     1
-		"review.cycle":     2
-		"agy.surface":      "cli"
-		"cue.contract_rev": "1.2.0-edge"
+		"brain.namespace":                       "kernel"
+		"brain.project":                         "example-workspace"
+		"brain.author":                          "agy"
+		"review.turn_kind":                      "proposal"
+		"review.verdict":                        "approve"
+		"review.round":                          1
+		"review.cycle":                          2
+		"review.previous_cycle_closed_by_human": true
+		"agy.surface":                           "cli"
+		"cue.contract_rev":                      "1.2.0-edge"
 	}
 }
 

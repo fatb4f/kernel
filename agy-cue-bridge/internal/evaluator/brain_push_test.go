@@ -294,7 +294,9 @@ func TestVetBrainArtifact_WorkspaceBinding(t *testing.T) {
 		"status": "handoff",
 		"updated_at": "2027-01-01T12:40:26-05:00",
 		"target_brain": "both",
-		"refs": [],
+		"refs": [
+			{"uri": "brain://kernel/c_example0002/artifact_20270101-123454_gemini_decision.json", "rel": "continues", "note": "Human arbiter closed cycle 1."}
+		],
 		"artifacts": ["artifact_20270101-124026_agy_proposal.json"],
 		"body": {"context_and_goal": "Test cycle 2.", "decisions_and_outputs": [], "next_actions": []},
 		"semconv_attrs": {
@@ -305,10 +307,19 @@ func TestVetBrainArtifact_WorkspaceBinding(t *testing.T) {
 			"review.verdict": "approve",
 			"review.round": 1,
 			"review.cycle": 2,
+			"review.previous_cycle_closed_by_human": true,
 			"agy.surface": "cli"
 		}
 	}`)
 	if res := eval.VetBrainArtifact(ctx, BrainKindCrossBrainTurn, "artifact_20270101-124026_agy_proposal.json", cycle2Turn); res.Verdict != "allow" {
-		t.Fatalf("expected review.cycle=2 allow, got %+v", res)
+		t.Fatalf("expected review.cycle=2 with human close allow, got %+v", res)
+	}
+
+	cycle2Unclosed := strings.Replace(string(cycle2Turn), `"review.previous_cycle_closed_by_human": true,`, "", 1)
+	if cycle2Unclosed == string(cycle2Turn) {
+		t.Fatal("failed to construct cycle2Unclosed fixture")
+	}
+	if res := eval.VetBrainArtifact(ctx, BrainKindCrossBrainTurn, "artifact_20270101-124026_agy_proposal.json", []byte(cycle2Unclosed)); res.Verdict != "deny" {
+		t.Fatalf("expected review.cycle=2 without human close deny, got %+v", res)
 	}
 }

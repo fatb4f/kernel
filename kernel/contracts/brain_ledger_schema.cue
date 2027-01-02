@@ -97,18 +97,23 @@ import "time"
 	thread_id:      string & =~"^[A-Za-z0-9_-]{4,128}$"
 	artifacts:      [#KernelBusFilename, ...string]
 	semconv_attrs: {
-		"brain.namespace":  "kernel"
-		"brain.author":     #BrainAuthor
-		"review.turn_kind": #TurnKind
-		"review.verdict":   #ReviewVerdict
-		"review.round":     int & >=1 & <=2  // Hard BIBO damping bound: max 2 automated ping-pong rounds
-		"review.cycle":     *1 | (int & >=1) // Incremented only after a human decision closes the prior cycle
-		"agy.surface"?:     #AgySurface
-		"contract.digest"?: string & =~"^[0-9a-f]{64}$"
-		[string]:           string | int | float | bool
+		"brain.namespace":                        "kernel"
+		"brain.author":                           #BrainAuthor
+		"review.turn_kind":                       #TurnKind
+		"review.verdict":                         #ReviewVerdict
+		"review.round":                           int & >=1 & <=2  // Hard BIBO damping bound: max 2 automated ping-pong rounds
+		"review.cycle":                           *1 | (int & >=1) // Incremented only after a human decision closes the prior cycle
+		"review.previous_cycle_closed_by_human"?: bool
+		"agy.surface"?:                           #AgySurface
+		"contract.digest"?:                       string & =~"^[0-9a-f]{64}$"
+		[string]:                                 string | int | float | bool
 	}
 	if semconv_attrs["brain.author"] == "agy" {
 		semconv_attrs: "agy.surface": #AgySurface
+	}
+	if semconv_attrs["review.cycle"] > 1 {
+		refs: [_, ...]
+		semconv_attrs: "review.previous_cycle_closed_by_human": true
 	}
 }
 

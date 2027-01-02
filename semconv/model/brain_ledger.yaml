@@ -277,6 +277,12 @@ attributes:
     stability: development
     examples: [1, 2]
 
+  - key: review.previous_cycle_closed_by_human
+    type: boolean
+    brief: "Attestation that a human arbiter closed the prior review cycle before opening cycle > 1."
+    stability: development
+    examples: [true, false]
+
   - key: agy.surface
     type:
       members:
