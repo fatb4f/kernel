@@ -27,9 +27,9 @@ jobs:
         with:
           go-version: "stable"
 
-      - name: Install cue edge (cuelang.org/go@master)
+      - name: Install cue edge (pinned v0.19.0-0.dev.0.20261225232148-95018159ac01)
         run: |
-          go install cuelang.org/go/cmd/cue@master
+          go install cuelang.org/go/cmd/cue@v0.19.0-0.dev.0.20261225232148-95018159ac01
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           "$(go env GOPATH)/bin/cue" version
 
