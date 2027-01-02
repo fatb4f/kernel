@@ -50,11 +50,12 @@ import (
 // Allows src/<repo> and ~/src/<repo>; rejects absolute home paths and physical umbrella paths.
 // remote is optional so local-only/private repos validate without forcing private repo names into public schemas.
 #RepoBinding: {
-	path:            string & =~"^(~/)?src/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
-	remote?:         string & =~"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
-	role:            string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
-	id?:             string & =~"^[a-z0-9]+([._-][a-z0-9]+)*$"
-	default_branch?: string & =~"^[A-Za-z0-9._/-]+$"
+	path:             string & =~"^(~/)?src/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+	remote?:          string & =~"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+	role:             string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
+	id?:              string & =~"^[a-z0-9]+([._-][a-z0-9]+)*$"
+	default_branch?:  string & =~"^[A-Za-z0-9._/-]+$"
+	mcp_allowlisted?: *false | bool
 }
 
 // Canonical WezTerm/Neovim/MCP sessionizer topology preserving local POSIX Git roots and FUSE isolation.
