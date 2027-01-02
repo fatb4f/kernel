@@ -31,6 +31,9 @@ relay-smoke:
 # Full offline CI parity gate
 ci: vet lint-scripts relay-smoke
 
+# Alias for 4-verb baseline compatibility (status, check, diagnose, fmt)
+check: ci
+
 # Run Go agy-cue-bridge vet, race-enabled unit tests, and build all binaries
 test-bridge:
     cd agy-cue-bridge && go vet ./... && go test -race -count=1 ./... && go build ./...

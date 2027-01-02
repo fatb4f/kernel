@@ -20,7 +20,7 @@ import (
 
 var (
 	threadRe  = regexp.MustCompile(`^[A-Za-z0-9_-]{4,128}--[a-z0-9]+(-[a-z0-9]+)*$`)
-	projectRe = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	projectRe = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$`)
 
 	rcloneRateLimitArgs = []string{
 		"--drive-skip-gdocs",
@@ -55,7 +55,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	kind := fs.String("kind", evaluator.BrainKindCrossBrainTurn, "Artifact kind: cross_brain_turn | ledger_entry | workspace_binding")
 	brain := fs.String("brain", "kernel", "Target brain namespace for turns/entries: kernel | agy (gemini/host rejected)")
 	thread := fs.String("thread", "", "Thread directory <thread_id>--<slug> (required for cross_brain_turn/ledger_entry when staging/pushing)")
-	project := fs.String("project", "", "Project slug (required for workspace_binding when staging/pushing)")
+	project := fs.String("project", "", "Project slug (<slug> or <parent>/<subproject>, max depth 2; required for workspace_binding when staging/pushing)")
 	remote := fs.String("remote", "gdrive-kernel:", "rclone remote prefix")
 	contractsDir := fs.String("contracts-dir", "", "Path to kernel contracts root (default: auto-detect '.' or '..')")
 	stageDir := fs.String("stage-dir", "", "Optional local POSIX stage root")

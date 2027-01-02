@@ -188,4 +188,127 @@ func TestVetBrainArtifact_WorkspaceBinding(t *testing.T) {
 	if res := eval.VetBrainArtifact(ctx, BrainKindWorkspaceBinding, "project_index.json", []byte(wrongVersion)); res.Verdict != "deny" {
 		t.Fatalf("expected wrong schema_version deny, got %+v", res)
 	}
+
+	subprojectValid := []byte(`{
+		"schema_version": "brain.workspace.v1",
+		"workspace_kind": "subproject",
+		"project": "example-subproject",
+		"parent_project": "example-workspace",
+		"title": "Example Sub-Project Binding",
+		"category": "engineering",
+		"status": "active",
+		"updated_at": "2027-01-01T15:31:00-05:00",
+		"shared_brain_uri": "brain://kernel/c_example0002",
+		"repos": [
+			{"path": "src/example-local", "role": "local-tooling"}
+		],
+		"semconv_attrs": {
+			"brain.namespace": "kernel",
+			"brain.project": "example-subproject",
+			"workspace.kind": "subproject",
+			"brain.parent_project": "example-workspace"
+		}
+	}`)
+	if res := eval.VetBrainArtifact(ctx, BrainKindWorkspaceBinding, "project_index.json", subprojectValid); res.Verdict != "allow" {
+		t.Fatalf("expected valid subproject with optional remote allow, got %+v", res)
+	}
+
+	v12NegCases := []struct {
+		name    string
+		kind    string
+		fname   string
+		payload string
+	}{
+		{
+			name:    "subproject missing parent_project",
+			kind:    BrainKindWorkspaceBinding,
+			fname:   "project_index.json",
+			payload: strings.Replace(string(subprojectValid), "\n\t\t\"parent_project\": \"example-workspace\",", "", 1),
+		},
+		{
+			name:    "subproject with non-empty subprojects",
+			kind:    BrainKindWorkspaceBinding,
+			fname:   "project_index.json",
+			payload: strings.Replace(string(subprojectValid), `"repos": [`, `"subprojects": ["too-deep"], "repos": [`, 1),
+		},
+		{
+			name:    "project with parent_project",
+			kind:    BrainKindWorkspaceBinding,
+			fname:   "project_index.json",
+			payload: strings.Replace(string(repoBound), `"project": "example-workspace",`, `"project": "example-workspace", "parent_project": "other-parent",`, 1),
+		},
+		{
+			name:    "file-path shared_brain_uri",
+			kind:    BrainKindWorkspaceBinding,
+			fname:   "project_index.json",
+			payload: strings.Replace(string(repoBound), `"brain://kernel/c_example0002"`, `"brain://kernel/c_example0002/artifact_20270101-124026_agy_proposal.json"`, 1),
+		},
+		{
+			name:  "review.cycle zero",
+			kind:  BrainKindCrossBrainTurn,
+			fname: "artifact_20270101-124026_agy_proposal.json",
+			payload: `{
+				"schema_version": "brain.v1",
+				"brain": "kernel",
+				"thread_id": "c_example0002",
+				"slug": "example-workspace-shared-brain",
+				"title": "AGY Cycle Zero",
+				"project": "example-workspace",
+				"category": "engineering",
+				"status": "handoff",
+				"updated_at": "2027-01-01T12:40:26-05:00",
+				"target_brain": "both",
+				"refs": [],
+				"artifacts": ["artifact_20270101-124026_agy_proposal.json"],
+				"body": {"context_and_goal": "Test cycle bound.", "decisions_and_outputs": [], "next_actions": []},
+				"semconv_attrs": {
+					"brain.namespace": "kernel",
+					"brain.project": "example-workspace",
+					"brain.author": "agy",
+					"review.turn_kind": "proposal",
+					"review.verdict": "approve",
+					"review.round": 1,
+					"review.cycle": 0,
+					"agy.surface": "cli"
+				}
+			}`,
+		},
+	}
+
+	for _, tc := range v12NegCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if res := eval.VetBrainArtifact(ctx, tc.kind, tc.fname, []byte(tc.payload)); res.Verdict != "deny" {
+				t.Fatalf("expected deny for %s, got %+v", tc.name, res)
+			}
+		})
+	}
+
+	cycle2Turn := []byte(`{
+		"schema_version": "brain.v1",
+		"brain": "kernel",
+		"thread_id": "c_example0002",
+		"slug": "example-workspace-shared-brain",
+		"title": "AGY Cycle 2 Proposal",
+		"project": "example-workspace",
+		"category": "engineering",
+		"status": "handoff",
+		"updated_at": "2027-01-01T12:40:26-05:00",
+		"target_brain": "both",
+		"refs": [],
+		"artifacts": ["artifact_20270101-124026_agy_proposal.json"],
+		"body": {"context_and_goal": "Test cycle 2.", "decisions_and_outputs": [], "next_actions": []},
+		"semconv_attrs": {
+			"brain.namespace": "kernel",
+			"brain.project": "example-workspace",
+			"brain.author": "agy",
+			"review.turn_kind": "proposal",
+			"review.verdict": "approve",
+			"review.round": 1,
+			"review.cycle": 2,
+			"agy.surface": "cli"
+		}
+	}`)
+	if res := eval.VetBrainArtifact(ctx, BrainKindCrossBrainTurn, "artifact_20270101-124026_agy_proposal.json", cycle2Turn); res.Verdict != "allow" {
+		t.Fatalf("expected review.cycle=2 allow, got %+v", res)
+	}
 }

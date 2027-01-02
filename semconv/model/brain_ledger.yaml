@@ -33,6 +33,27 @@ attributes:
     stability: development
     examples: ["kernel", "agy-admin-golang"]
 
+  - key: workspace.kind
+    type:
+      members:
+        - id: project
+          value: project
+          brief: Top-level parent project workspace under /projects/<project>/.
+          stability: development
+        - id: subproject
+          value: subproject
+          brief: Nested sub-project workspace under /projects/<parent_project>/<subproject>/ (max depth 2).
+          stability: development
+    brief: Two-level Drive workspace classification matching observerkernel.#WorkspaceKind.
+    stability: development
+    examples: ["project", "subproject"]
+
+  - key: brain.parent_project
+    type: string
+    brief: "Lowercase kebab-case parent project slug for subproject workspaces matching #WorkspaceBinding.parent_project."
+    stability: development
+    examples: ["kernel", "agy-admin-golang"]
+
   - key: brain.thread.id
     type: string
     brief: "Stable thread identifier (e.g. c_<hex>) matching #BrainLedgerEntry.thread_id."
@@ -241,6 +262,12 @@ attributes:
   - key: review.round
     type: int
     brief: "Cross-brain review round number (bounded to 1..2 by #ConvergenceGate)."
+    stability: development
+    examples: [1, 2]
+
+  - key: review.cycle
+    type: int
+    brief: "Cross-brain review cycle number (default 1; incremented only after a human decision closes the prior cycle)."
     stability: development
     examples: [1, 2]
 

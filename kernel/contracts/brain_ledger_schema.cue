@@ -1,6 +1,6 @@
 // External Observer Adaptive Feedback Controller — Canonical Machine-Readable Brain Ledger Schema
 // Toolchain target: cue edge (cuelang.org/go@master, language v0.19.0)
-// Version: 1.1.0-edge
+// Version: 1.2.0-edge
 // SemConv Alignment: Attribute keys mirror OTel Weaver V2 SemConv registry (semconv/model/brain_ledger.yaml)
 package observerkernel
 
@@ -101,7 +101,8 @@ import "time"
 		"brain.author":     #BrainAuthor
 		"review.turn_kind": #TurnKind
 		"review.verdict":   #ReviewVerdict
-		"review.round":     int & >=1 & <=2 // Hard BIBO damping bound: max 2 automated ping-pong rounds
+		"review.round":     int & >=1 & <=2  // Hard BIBO damping bound: max 2 automated ping-pong rounds
+		"review.cycle":     *1 | (int & >=1) // Incremented only after a human decision closes the prior cycle
 		"agy.surface"?:     #AgySurface
 		"contract.digest"?: string & =~"^[0-9a-f]{64}$"
 		[string]:           string | int | float | bool
@@ -114,14 +115,21 @@ import "time"
 // Convergence & human arbiter gate preventing inter-agent oscillation.
 // Treats any combination of #AlignedVerdict ("approve" | "converged") from both brains as aligned.
 #ConvergenceGate: {
-	topic_id:               string & =~"^[A-Za-z0-9_-]{4,128}$"
-	round:                  int & >=1 & <=2
-	gemini_verdict:         #ReviewVerdict
-	agy_verdict:            #ReviewVerdict
-	verdicts_aligned:       bool
-	status:                 #BrainStatus
-	target_brain:           #BrainTarget
-	requires_human_arbiter: bool
+	topic_id:                        string & =~"^[A-Za-z0-9_-]{4,128}$"
+	round:                           int & >=1 & <=2
+	cycle:                           *1 | (int & >=1)
+	previous_cycle_closed_by_human?: bool
+	gemini_verdict:                  #ReviewVerdict
+	agy_verdict:                     #ReviewVerdict
+	verdicts_aligned:                bool
+	status:                          #BrainStatus
+	target_brain:                    #BrainTarget
+	requires_human_arbiter:          bool
+
+	// New cycles require an explicit human arbiter decision closing the previous cycle.
+	if cycle > 1 {
+		previous_cycle_closed_by_human: true
+	}
 
 	if (gemini_verdict == "approve" || gemini_verdict == "converged") && (agy_verdict == "approve" || agy_verdict == "converged") {
 		verdicts_aligned:       true
@@ -144,10 +152,13 @@ import "time"
 		gemini: "/External Observer Adaptive Feedback Controller/brains/gemini/threads"
 		agy:    "/External Observer Adaptive Feedback Controller/brains/agy/threads"
 	}
-	overwrite_peer_files: false
-	mutate_kernel_mirror: false
-	host_agy_transport:   "rate_limited_rclone_copy"
-	cloud_agy_transport:  *"gdrive_cli" | "rate_limited_rclone_copy"
-	gemini_transport:     "google_drive_api_json"
-	canonical_mime:       "application/json"
+	overwrite_peer_files:    false
+	mutate_kernel_mirror:    false
+	flat_thread_folders:     true
+	one_thread_per_project:  true // 1:1 shared_brain_uri per active project/subproject; cross-link via refs
+	require_kernel_bus_name: true // New turns must match #KernelBusFilename
+	host_agy_transport:      "rate_limited_rclone_copy"
+	cloud_agy_transport:     *"gdrive_cli" | "rate_limited_rclone_copy"
+	gemini_transport:        "google_drive_api_json"
+	canonical_mime:          "application/json"
 }

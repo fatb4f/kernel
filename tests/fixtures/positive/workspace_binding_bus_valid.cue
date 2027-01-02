@@ -4,7 +4,9 @@ import "github.com/fatb4f/kernel/kernel/contracts:observerkernel"
 
 valid_workspace_binding: observerkernel.#WorkspaceBinding & {
 	schema_version:   "brain.workspace.v1"
+	workspace_kind:   "project"
 	project:          "example-workspace"
+	subprojects:      ["example-subproject"]
 	title:            "Example Observer Workspace Binding"
 	category:         "engineering"
 	status:           "active"
@@ -37,10 +39,38 @@ valid_workspace_binding: observerkernel.#WorkspaceBinding & {
 	semconv_attrs: {
 		"brain.namespace":  "kernel"
 		"brain.project":    "example-workspace"
+		"workspace.kind":   "project"
 		"agy.surface":      "cli"
-		"cue.contract_rev": "1.1.0-edge"
+		"cue.contract_rev": "1.2.0-edge"
 	}
 }
+
+valid_workspace_binding_subproject: observerkernel.#WorkspaceBinding & {
+	schema_version:   "brain.workspace.v1"
+	workspace_kind:   "subproject"
+	project:          "example-subproject"
+	parent_project:   "example-workspace"
+	title:            "Example Sub-Project Workspace Binding"
+	category:         "engineering"
+	status:           "active"
+	updated_at:       "2027-01-01T15:31:00-05:00"
+	shared_brain_uri: "brain://kernel/c_example0002"
+	repos: [
+		{
+			path: "src/example-local"
+			role: "local-tooling"
+		},
+	]
+	semconv_attrs: {
+		"brain.namespace":      "kernel"
+		"brain.project":        "example-subproject"
+		"workspace.kind":       "subproject"
+		"brain.parent_project": "example-workspace"
+		"cue.contract_rev":     "1.2.0-edge"
+	}
+}
+
+valid_drive_project_layout_policy: observerkernel.#DriveProjectLayoutPolicy & {}
 
 valid_workspace_bindings_manifest: observerkernel.#WorkspaceBindingsManifest & {
 	schema_version: "brain.workspace_manifest.v1"
@@ -154,3 +184,45 @@ valid_convergence_gate_round2_blocked: observerkernel.#ConvergenceGate & {
 }
 
 valid_kernel_bus_append_policy: observerkernel.#KernelBusAppendPolicy & {}
+
+valid_cross_brain_turn_cycle2: observerkernel.#CrossBrainTurn & {
+	schema_version: "brain.v1"
+	brain:          "kernel"
+	thread_id:      "c_example0002"
+	slug:           "example-workspace-shared-brain"
+	title:          "AGY Cycle-2 Proposal"
+	project:        "example-workspace"
+	category:       "engineering"
+	status:         "handoff"
+	updated_at:     "2027-01-01T15:31:00-05:00"
+	target_brain:   "gemini"
+	refs:           []
+	artifacts:      ["artifact_20270101-153100_agy_proposal.json"]
+	body: {
+		context_and_goal:      "Start cycle 2 after human arbiter closed cycle 1."
+		decisions_and_outputs: ["Open cycle-2 review."]
+		next_actions:          ["Await peer review."]
+	}
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.project":    "example-workspace"
+		"brain.author":     "agy"
+		"review.turn_kind": "proposal"
+		"review.verdict":   "approve"
+		"review.round":     1
+		"review.cycle":     2
+		"agy.surface":      "cli"
+		"cue.contract_rev": "1.2.0-edge"
+	}
+}
+
+valid_convergence_gate_cycle2: observerkernel.#ConvergenceGate & {
+	topic_id:                       "c_example0002"
+	round:                          1
+	cycle:                          2
+	previous_cycle_closed_by_human: true
+	gemini_verdict:                 "converged"
+	agy_verdict:                    "approve"
+	status:                         "handoff"
+	target_brain:                   "none"
+}

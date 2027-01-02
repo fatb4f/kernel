@@ -1,13 +1,32 @@
 // External Observer Adaptive Feedback Controller — Workspace Binding & Sessionizer Topology Schema
 // Toolchain target: cue edge (cuelang.org/go@master, language v0.19.0)
-// Version: 1.1.0-edge
-// SemConv Alignment: brain.schema_version ("brain.workspace.v1", "brain.workspace_manifest.v1"), agy.surface
+// Version: 1.2.0-edge
+// SemConv Alignment: brain.schema_version ("brain.workspace.v1", "brain.workspace_manifest.v1"), agy.surface, workspace.kind, brain.parent_project
 package observerkernel
 
 import "time"
 
 // Surface from which an Antigravity (agy) agent interaction originates.
 #AgySurface: "cli" | "ide" | "desktop" | "web" | "cloud"
+
+// Two-level Drive workspace classification (max nesting depth 2).
+#WorkspaceKind: "project" | "subproject"
+
+// Lowercase kebab-case workspace slug used for project and sub-project identifiers.
+#WorkspaceSlug: string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
+
+// Thread-root-only shared brain URI (no file paths; file-level links belong in refs).
+#SharedBrainThreadURI: string & =~"^brain://kernel/[A-Za-z0-9_-]{4,128}$"
+
+// Two-level Drive /projects/ discovery and hygiene policy.
+#DriveProjectLayoutPolicy: {
+	projects_root:         "/External Observer Adaptive Feedback Controller/projects"
+	max_nesting_depth:     2                         // /projects/<project>/ or /projects/<parent_project>/<subproject>/
+	parent_requires_index: true
+	ignore_without_index:  true
+	ignored_dir_prefixes:  ["tmp-", "_"]
+	legacy_exceptions:     *[] | [...#WorkspaceSlug] // Per-host/Drive private legacy case exceptions (never hardcode private slugs in public repo)
+}
 
 // Extended ref relation allowing existing Drive project_index.json "tracks" records without mutating #BrainRel.
 #WorkspaceRefRel: #BrainRel | "tracks"
@@ -20,9 +39,10 @@ import "time"
 
 // Local POSIX Git repository bound logically to an External Observer project.
 // Allows src/<repo> and ~/src/<repo>; rejects absolute home paths and physical umbrella paths.
+// remote is optional so local-only/private repos validate without forcing private repo names into public schemas.
 #RepoBinding: {
 	path:            string & =~"^(~/)?src/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
-	remote:          string & =~"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+	remote?:         string & =~"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 	role:            string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
 	id?:             string & =~"^[a-z0-9]+([._-][a-z0-9]+)*$"
 	default_branch?: string & =~"^[A-Za-z0-9._/-]+$"
@@ -41,16 +61,20 @@ import "time"
 	hot_path_touches_mount:     false
 }
 
-// Canonical project-to-repo/shared-brain binding record stored at /projects/<slug>/project_index.json.
+// Canonical project-to-repo/shared-brain binding record stored at /projects/<slug>/project_index.json
+// or /projects/<parent_project>/<subproject>/project_index.json (max depth 2).
 #WorkspaceBinding: {
 	schema_version:    "brain.workspace.v1"
-	project:           string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
+	workspace_kind:    *"project" | #WorkspaceKind
+	project:           #WorkspaceSlug
+	parent_project?:   #WorkspaceSlug
+	subprojects?:      [...#WorkspaceSlug]
 	title:             string
 	category:          #BrainCategory
 	status:            #BrainStatus
 	created_at?:       time.Time
 	updated_at:        time.Time
-	shared_brain_uri?: string & =~"^brain://kernel/[A-Za-z0-9._/:-]+$"
+	shared_brain_uri?: #SharedBrainThreadURI
 	repos:             *[] | [...#RepoBinding]
 	layout_note?:      string
 	artifacts?:        [...string]
@@ -60,11 +84,21 @@ import "time"
 
 	// Optional SemConv-aligned governance attributes
 	semconv_attrs?: {
-		"brain.namespace":   *"kernel" | #BrainNamespace
-		"brain.project":     project
-		"agy.surface"?:      #AgySurface
-		"cue.contract_rev"?: string
-		[string]:            string | int | float | bool
+		"brain.namespace":       *"kernel" | #BrainNamespace
+		"brain.project":         project
+		"workspace.kind"?:       #WorkspaceKind
+		"brain.parent_project"?: #WorkspaceSlug
+		"agy.surface"?:          #AgySurface
+		"cue.contract_rev"?:     string
+		[string]:                string | int | float | bool
+	}
+
+	if workspace_kind == "subproject" {
+		parent_project: #WorkspaceSlug
+		subprojects?:   [] // Max depth 2: subprojects cannot nest further
+	}
+	if workspace_kind == "project" {
+		parent_project?: _|_
 	}
 }
 
