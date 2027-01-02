@@ -34,6 +34,17 @@ ci: vet lint-scripts relay-smoke
 # Alias for 4-verb baseline compatibility (status, check, diagnose, fmt)
 check: ci
 
+# Concise repository, worktree, and contract digest status (4-verb baseline)
+status:
+    git status -sb
+    git worktree list
+    just check-digest
+
+# Run host toolchain, policy overlay, and OTel SemConv diagnostics (4-verb baseline)
+diagnose:
+    agy-admin doctor --surface=auto --json --workspace .
+    just check-semconv
+
 # Run Go agy-cue-bridge vet, race-enabled unit tests, and build all binaries
 test-bridge:
     cd agy-cue-bridge && go vet ./... && go test -race -count=1 ./... && go build ./...
