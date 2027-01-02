@@ -1,8 +1,9 @@
-// Per-workspace agy-admin guard policy (validated by embedded CUE v0.18.1).
-// Enforces readonly-only gdrive CLI access post-cutover; all mirrors flow one-way via rclone.
-maxSwarmSteps: 80
-maxSubagents:  3
-gdriveMode:    "readonly-only"
+// Per-workspace agy-admin guard policy (validated by embedded CUE v0.19.0-edge).
+// Enforces readonly-only gdrive CLI access post-cutover and strict MCP router interlock.
+maxSwarmSteps:         80
+maxSubagents:          3
+enableRouterInterlock: true
+gdriveMode:            "readonly-only"
 blockedCommands: [
 	{
 		id:       "block-force-push"
