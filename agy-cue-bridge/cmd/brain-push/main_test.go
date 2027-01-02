@@ -184,3 +184,74 @@ func TestRun_IsolationAndGuards(t *testing.T) {
 		t.Fatalf("expected exit 1 for secret leak, got %d stdout=%s", code, out.String())
 	}
 }
+
+func TestRun_WorkspaceBindingDepth2(t *testing.T) {
+	tmp := t.TempDir()
+	contractsDir := testContractsDir(t)
+	stubBin, logPath := writeStubRclone(t, tmp)
+
+	bindingPath := filepath.Join(tmp, "project_index.json")
+	bindingJSON := `{
+		"schema_version": "brain.workspace.v1",
+		"workspace_kind": "subproject",
+		"project": "sub-proj",
+		"parent_project": "parent-proj",
+		"title": "Example Sub-Project",
+		"category": "engineering",
+		"status": "active",
+		"updated_at": "2027-01-01T15:31:00-05:00",
+		"shared_brain_uri": "brain://kernel/c_example0002",
+		"repos": [{"path": "src/example-local", "role": "local-tooling"}],
+		"semconv_attrs": {
+			"brain.namespace": "kernel",
+			"brain.project": "sub-proj",
+			"workspace.kind": "subproject",
+			"brain.parent_project": "parent-proj"
+		}
+	}`
+	if err := os.WriteFile(bindingPath, []byte(bindingJSON), 0o600); err != nil {
+		t.Fatalf("write binding: %v", err)
+	}
+
+	// 2-segment parent/subproject succeeds with --allow-overwrite-binding --apply
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"--contracts-dir", contractsDir,
+		"--kind", "workspace_binding",
+		"--project", "parent-proj/sub-proj",
+		"--file", bindingPath,
+		"--allow-overwrite-binding",
+		"--rclone-bin", stubBin,
+		"--apply",
+	}, &out, &errBuf)
+	if code != 0 {
+		t.Fatalf("depth-2 binding apply exit=%d stderr=%s stdout=%s", code, errBuf.String(), out.String())
+	}
+	var res outputResult
+	if err := json.Unmarshal(out.Bytes(), &res); err != nil {
+		t.Fatalf("parse output: %v", err)
+	}
+	wantTarget := "gdrive-kernel:projects/parent-proj/sub-proj/project_index.json"
+	if !res.Applied || res.Verdict != "allow" || res.RemoteTarget != wantTarget {
+		t.Fatalf("unexpected depth-2 result: %+v (want target %s)", res, wantTarget)
+	}
+	argsRaw, err := os.ReadFile(logPath)
+	if err != nil {
+		t.Fatalf("read stub rclone log: %v", err)
+	}
+	if !strings.Contains(string(argsRaw), wantTarget) {
+		t.Fatalf("expected rclone args to contain %q, got: %s", wantTarget, string(argsRaw))
+	}
+
+	// 3-segment project path rejected with exit 2
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{
+		"--contracts-dir", contractsDir,
+		"--kind", "workspace_binding",
+		"--project", "a/b/c",
+		"--file", bindingPath,
+	}, &out, &errBuf); code != 2 {
+		t.Fatalf("expected exit 2 for depth-3 --project, got %d stderr=%s", code, errBuf.String())
+	}
+}
