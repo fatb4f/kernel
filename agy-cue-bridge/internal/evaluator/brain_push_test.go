@@ -322,4 +322,14 @@ func TestVetBrainArtifact_WorkspaceBinding(t *testing.T) {
 	if res := eval.VetBrainArtifact(ctx, BrainKindCrossBrainTurn, "artifact_20270101-124026_agy_proposal.json", []byte(cycle2Unclosed)); res.Verdict != "deny" {
 		t.Fatalf("expected review.cycle=2 without human close deny, got %+v", res)
 	}
+
+	cycle2NoRefs := strings.Replace(string(cycle2Turn), `"refs": [
+			{"uri": "brain://kernel/c_example0002/artifact_20270101-123454_gemini_decision.json", "rel": "continues", "note": "Human arbiter closed cycle 1."}
+		],`, `"refs": [],`, 1)
+	if cycle2NoRefs == string(cycle2Turn) {
+		t.Fatal("failed to construct cycle2NoRefs fixture")
+	}
+	if res := eval.VetBrainArtifact(ctx, BrainKindCrossBrainTurn, "artifact_20270101-124026_agy_proposal.json", []byte(cycle2NoRefs)); res.Verdict != "deny" {
+		t.Fatalf("expected review.cycle=2 with empty refs deny, got %+v", res)
+	}
 }

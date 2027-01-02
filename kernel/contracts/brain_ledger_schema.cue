@@ -113,7 +113,7 @@ import "time"
 	}
 	if semconv_attrs["review.cycle"] > 1 {
 		refs: [_, ...]
-		semconv_attrs: "review.previous_cycle_closed_by_human": true
+		semconv_attrs: "review.previous_cycle_closed_by_human"!: true
 	}
 }
 
@@ -133,7 +133,7 @@ import "time"
 
 	// New cycles require an explicit human arbiter decision closing the previous cycle.
 	if cycle > 1 {
-		previous_cycle_closed_by_human: true
+		previous_cycle_closed_by_human!: true
 	}
 
 	if (gemini_verdict == "approve" || gemini_verdict == "converged") && (agy_verdict == "approve" || agy_verdict == "converged") {
