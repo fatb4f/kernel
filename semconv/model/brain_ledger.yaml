@@ -48,6 +48,12 @@ attributes:
     stability: development
     examples: ["project", "subproject"]
 
+  - key: workspace.tier
+    type: int
+    brief: "External Observer 3-tier project classification (0=research/case, 1=repo-less engineering, 2=repo-backed control plane) matching observerkernel.#ProjectTier."
+    stability: development
+    examples: [0, 1, 2]
+
   - key: brain.parent_project
     type: string
     brief: "Lowercase kebab-case parent project slug for subproject workspaces matching #WorkspaceBinding.parent_project."

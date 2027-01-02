@@ -226,3 +226,51 @@ valid_convergence_gate_cycle2: observerkernel.#ConvergenceGate & {
 	status:                         "handoff"
 	target_brain:                   "none"
 }
+
+valid_workspace_binding_tier0_strict: observerkernel.#WorkspaceBinding & {
+	schema_version:   "brain.workspace.v1"
+	workspace_kind:   "project"
+	project_tier:     0
+	privacy_boundary: "drive_only_strict"
+	project:          "case-ledger-example"
+	title:            "Example Tier 0 Strict Case Workspace"
+	category:         "personal"
+	status:           "active"
+	updated_at:       "2027-01-01T23:40:00-05:00"
+	repos:            []
+	artifacts:        ["project_index.json"]
+	semconv_attrs: {
+		"brain.namespace":  "gemini"
+		"brain.project":    "case-ledger-example"
+		"workspace.kind":   "project"
+		"workspace.tier":   0
+		"cue.contract_rev": "1.2.0-edge"
+	}
+}
+
+valid_workspace_binding_tier2: observerkernel.#WorkspaceBinding & {
+	schema_version:   "brain.workspace.v1"
+	workspace_kind:   "project"
+	project_tier:     2
+	privacy_boundary: "standard"
+	project:          "example-control-plane"
+	title:            "Example Tier 2 Repo-Backed Control Plane"
+	category:         "engineering"
+	status:           "active"
+	updated_at:       "2027-01-01T23:40:00-05:00"
+	repos: [
+		{
+			path:   "src/example-control-plane"
+			remote: "example-org/example-control-plane"
+			role:   "control-plane"
+		},
+	]
+	artifacts: ["project_index.json"]
+	semconv_attrs: {
+		"brain.namespace":  "kernel"
+		"brain.project":    "example-control-plane"
+		"workspace.kind":   "project"
+		"workspace.tier":   2
+		"cue.contract_rev": "1.2.0-edge"
+	}
+}
